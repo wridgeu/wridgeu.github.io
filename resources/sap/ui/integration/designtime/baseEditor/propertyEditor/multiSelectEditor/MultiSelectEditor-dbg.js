@@ -45,7 +45,7 @@ sap.ui.define([
 	 * @alias sap.ui.integration.designtime.baseEditor.propertyEditor.multiSelectEditor.MultiSelectEditor
 	 * @author SAP SE
 	 * @since 1.97
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @private
 	 * @ui5-restricted

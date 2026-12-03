@@ -91,7 +91,7 @@ sap.ui.define([
 	 * @alias sap.ui.integration.editor.fields.ObjectField
 	 * @author SAP SE
 	 * @since 1.100.0
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 * @private
 	 * @ui5-restricted
 	 * @constructor

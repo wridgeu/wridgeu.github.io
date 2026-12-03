@@ -68,7 +68,7 @@ function(
 	 * @extends sap.ui.core.Control
 	 *
 	 * @author SAP SE
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @constructor
 	 * @public
@@ -224,17 +224,16 @@ function(
 		}
 
 		if (!bLessDetails) {
-			if (oAccInfo.type) {
-				if (oAccInfo.required === true) {
-					sText += oBundle.getText("ELEMENT_REQUIRED") + " ";
-				}
-				if (oAccInfo.enabled === false) {
-					sText += oBundle.getText("CONTROL_DISABLED") + " ";
-				}
-				if (oAccInfo.editable === false) {
-					sText += oBundle.getText("CONTROL_READONLY") + " ";
-				}
-			} else {
+			if (oAccInfo.required === true) {
+				sText += oBundle.getText("ELEMENT_REQUIRED") + " ";
+			}
+			if (oAccInfo.enabled === false) {
+				sText += oBundle.getText("CONTROL_DISABLED") + " ";
+			}
+			if (oAccInfo.editable === false) {
+				sText += oBundle.getText("CONTROL_READONLY") + " ";
+			}
+			if (!oAccInfo.type) {
 				const sTooltip = oControl.getTooltip_AsString();
 				if (sTooltip && !sText.includes(sTooltip)) {
 					sText += sTooltip + " ";
@@ -408,6 +407,9 @@ function(
 	};
 
 	ListItemBase.prototype.getGroupAnnouncement = function() {
+		if (this.isGroupHeader()) {
+			return "";
+		}
 		const oList = this.getList();
 		return oList?.getAriaRole() === "listbox" ? this.$().prevAll(".sapMGHLI:first").text() : "";
 	};
@@ -1370,7 +1372,8 @@ function(
 			icon: IconPool.getIconURI("overflow"),
 			press: [this._onOverflowButtonPress, this],
 			type: ButtonType.Transparent,
-			ariaHasPopup: coreLibrary.aria.HasPopup.Menu
+			ariaHasPopup: coreLibrary.aria.HasPopup.Menu,
+			tooltip: Library.getResourceBundleFor("sap.m").getText("LIST_ITEM_ACTION_MORE")
 		});
 
 		this._oOverflowButton.useEnabledPropagator(false);

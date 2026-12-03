@@ -32,8 +32,8 @@
 	box-sizing: border-box;
 	color: var(--sapTextColor);
 	font-family: var(--sapFontFamily);
-	font-size: @sapMFontMediumSize;
-	background-color: lighten(@sapUiContentForegroundColor,7);
+	font-size: var(--sapFontSize);
+	background-color: ~'hsl(from var(--sapContent_ForegroundColor) h s calc(l + 7))';
 
 	&:hover {
 		background-color: var(--sapList_Hover_Background);
@@ -86,7 +86,8 @@
 	}
 }
 
-html.sap-desktop .sapMSPCMonthDay.sapMSPCMonthDayToday:focus .sapMSPCMonthNowMarker::after {
+html.sap-desktop .sapMSPCMonthDay.sapMSPCMonthDayToday:focus .sapMSPCMonthNowMarker::after,
+.sapMSPCMonthDay:not(.sapUiCalItemFocusFromTouch).sapMSPCMonthDayToday:focus-visible .sapMSPCMonthNowMarker::after {
 	content: '';
 	position: absolute;
 	top: 0.0625rem;
@@ -111,7 +112,7 @@ html.sap-desktop .sapMSPCMonthDay.sapMSPCMonthDayToday:focus .sapMSPCMonthNowMar
 	box-sizing: border-box;
 	color: var(--sapTextColor);
 	font-family: var(--sapFontFamily);
-	font-size: @sapMFontMediumSize;
+	font-size: var(--sapFontSize);
 }
 
 .sapMSPCMonthGrid .sapMSPCMonthLnkMore {
@@ -164,7 +165,8 @@ html.sap-desktop .sapMSPCMonthDay.sapMSPCMonthDayToday:focus .sapMSPCMonthNowMar
 	top: initial;
 }
 
-html.sap-desktop .sapMSPCMonthDay:not(.sapMSPCMonthDayToday):focus::after {
+html.sap-desktop .sapMSPCMonthDay:not(.sapMSPCMonthDayToday):focus::after,
+.sapMSPCMonthDay:not(.sapUiCalItemFocusFromTouch):not(.sapMSPCMonthDayToday):focus-visible::after {
 	content: '';
 	position: absolute;
 	top: 0.0625rem;
@@ -337,6 +339,5 @@ html.sap-phone {
 /* Disable text selection while dragging the cursor */
 .sapMSinglePCGrid * {
 	-webkit-user-select: none; /* Safari */
-	-ms-user-select: none; /* IE 10 and IE 11 */
-	user-select: none; /* Standard syntax */
+	user-select: none;
 }

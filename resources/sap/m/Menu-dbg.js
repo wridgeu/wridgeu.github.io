@@ -63,7 +63,7 @@ sap.ui.define([
 		 * @implements sap.ui.core.IContextMenu
 		 *
 		 * @author SAP SE
-		 * @version 1.152.0
+		 * @version 1.154.0
 		 *
 		 * @constructor
 		 * @public

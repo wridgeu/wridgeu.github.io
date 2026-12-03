@@ -95,9 +95,16 @@
 				</ul>
 			</description>
 		</interaction>
+		<interaction> <kbd>Ctrl + A</kbd> <description>
+				<p><span class="emphasis">Hvis radutvalg er aktivert:</span></p>
+				<p>Hvis fokuset er på en rad, en celle eller en kontroll i en celle, veksles utvalget. Hvis ikke alle radene er valgt, er alle radene nå valgt. Hvis alle radene allerede er valgt, fjernes utvalget av alle radene.</p>
+				<p>Snarveien har ingen effekt hvis fokuset er på en kolonneoverskriftscelle eller på et tekstinndatafelt, siden nettleseren håndterer tekstutvalget i dette tilfellet.</p>
+			</description>
+		</interaction>
 		<interaction> <kbd>Ctrl + Shift + A</kbd> <description>
-				<p><span class="emphasis">Hvis celleutvalg er aktivert:</span></p>
-				<p>Hvis fokuset er inne i tabellen, fjernes utvalget for alle rader og celler.</p>
+				<p><span class="emphasis">Hvis radutvalg er aktivert:</span></p>
+				<p>Hvis fokuset er på en rad, en celle eller en kontroll i en celle, fjernes utvalget av alle radene.</p>
+				<p>Snarveien har ingen effekt hvis fokuset er på en kolonneoverskriftscelle eller på et tekstinndatafelt, siden nettleseren håndterer tekstutvalget i dette tilfellet.</p>
 			</description>
 		</interaction>
 		<interaction> <kbd>Escape</kbd> <description>
@@ -115,15 +122,15 @@
 		</interaction>
 		<interaction> <kbd>Shift + MouseClick</kbd> <description>
 				<p><span class="emphasis">Hvis celleutvalg er aktivert</span>:</p>
-				<p>Hvis celler er valgt: <kbd>Shift + MouseClick</kbd> på en annen celle utvider utvalget opp til cellen du klikket på.</p>
+				<p>Hvis celler er valgt: <kbd>Shift + MouseClick</kbd> på en annen celle utvider utvalget opp til cellen det ble klikket på.</p>
 			</description>
 		</interaction>
 		<interaction> <kbd>Ctrl + C</kbd> <description>
-				<p>Kopierer de valgte radene eller cellene til utklippstavlen, hvis den er tilgjengelig og hvis funksjonen er aktivert.</p>
+				<p>Kopierer de valgte radene eller cellene til utklippstavlen (hvis tilgjengelig), og hvis funksjonen er aktivert.</p>
 			</description>
 		</interaction>
 		<interaction> <kbd>Ctrl + V</kbd> <description>
-				<p>Limer inn innholdet fra utklippstablen hvis funksjonen er aktivert.</p>
+				<p>Limer inn innholdet fra utklippstavlen hvis funksjonen er aktivert.</p>
 			</description>
 		</interaction>
 	</control-interactions>
@@ -152,7 +159,7 @@
 				<p><kbd>ArrowUp</kbd></p>
 				<p>Flytter elementet én posisjon opp hvis tilgjengelig.</p>
 				<p><kbd>ArrowDown</kbd></p>
-				<p>Flytter elementet én posisjon ned hvis tilgjengelig.</p>
+				<p>Flytter elementet én posisjon ned, hvis tilgjengelig.</p>
 				<p><kbd>Home</kbd></p>
 				<p>Flytter elementet til toppen hvis tilgjengelig.</p>
 				<p><kbd>End</kbd></p>

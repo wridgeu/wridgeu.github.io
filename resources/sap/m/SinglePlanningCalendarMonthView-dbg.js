@@ -28,7 +28,7 @@ sap.ui.define([
 		 * @extends sap.m.SinglePlanningCalendarView
 		 *
 		 * @author SAP SE
-		 * @version 1.152.0
+		 * @version 1.154.0
 		 *
 		 * @constructor
 		 * @public

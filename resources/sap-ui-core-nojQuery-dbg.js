@@ -2698,7 +2698,7 @@
 	/**
 	 * Root namespace for JavaScript functionality provided by SAP SE.
 	 *
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 * @namespace
 	 * @public
 	 * @name sap

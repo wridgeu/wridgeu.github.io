@@ -3,13 +3,6 @@
 /* Horizon High Contrast White theme        */
 /* ======================================== */
 
-@_sap_ui_unified_Calendar_ItemColor: var(--sapLegend_WorkingBackground);
-@_sap_ui_unified_Calendar_ItemHoverColor: var(--sapList_Hover_Background);
-@_sap_ui_unified_Calendar_ItemBorderColor: var(--sapList_Background);
-@_sap_ui_unified_Calendar_ItemWeekEndColor: var(--sapLegend_NonWorkingBackground);
-@_sap_ui_unified_Calendar_ItemWeekEndHoverColor: var(--sapList_Hover_Background);
-@_sap_ui_unified_Calendar_ItemOtherMonthColor: var(--sapContent_LabelColor);
-
 .sapUiCal {
 	border-radius: 0.5rem;
 }
@@ -88,7 +81,7 @@ html.sap-desktop .sapUiCalHead .sapUiCalHeadPrev:focus::before,
   top: 0.125rem;
   right: 0.125rem;
   bottom: 0.125rem;
-  border: 0.125rem dotted @sapUiContentFocusColor;
+  border: 0.125rem dotted var(--sapContent_FocusColor);
   pointer-events: none;
   border-radius: 0.375rem;
 }
@@ -105,12 +98,12 @@ html[data-sap-ui-browser^="ed"].sap-desktop {
 		left: 0.125rem;
 		right: 0.125rem;
 		bottom: 0.125rem;
-		border: 0.0625rem dashed @sapUiContentFocusColor;
+		border: 0.0625rem dashed var(--sapContent_FocusColor);
 		content: "";
 	}
 
 	.sapUiCalHead .sapUiCalHeadB:focus:active:after {
-		border-color: @sapUiContentContrastFocusColor;
+		border-color: var(--sapContent_ContrastFocusColor);
 	}
 }
 
@@ -144,7 +137,7 @@ html.sap-desktop .sapUiCalHead .sapUiCalHeadB:active {
 .sapUiCalWH,
 .sapUiCalItem,
 .sapUiCalItemSelBetween.sapUiCalItemSel {
-	border: 0.0625rem solid @_sap_ui_unified_Calendar_ItemBorderColor;
+	border: 0.0625rem solid var(--sapList_Background);;
 }
 
 .sapUiCalItem {
@@ -199,12 +192,14 @@ html.sap-desktop .sapUiCalHead .sapUiCalHeadB:active {
 
 /* make outline for days on number to prevent it around week number */
 /* hide outline for all devices, but enable later for desktop */
-html.sap-desktop .sapUiCalItem:focus {
+html.sap-desktop .sapUiCalItem:focus,
+.sapUiCalItem:focus-visible {
 	outline: none;
 	overflow: visible;
 }
 
-html.sap-desktop .sapUiCalItem.sapUiCalItemNow:not(.sapUiCalItemSelBetween):not(.sapUiCalItemSelStart):not(.sapUiCalItemSelEnd):focus > .sapUiCalItemText {
+html.sap-desktop .sapUiCalItem.sapUiCalItemNow:not(.sapUiCalItemSelBetween):not(.sapUiCalItemSelStart):not(.sapUiCalItemSelEnd):focus > .sapUiCalItemText,
+.sapUiCalItem.sapUiCalItemNow:not(.sapUiCalItemSelBetween):not(.sapUiCalItemSelStart):not(.sapUiCalItemSelEnd):focus-visible > .sapUiCalItemText {
 	outline-offset: -0.45rem;
 }
 
@@ -246,16 +241,19 @@ html.sap-desktop {
 	}
 }
 
-html.sap-desktop .sapUiCalItemSel:not(.sapUiCalItemNow):not(.sapUiCalItemSelBetween):focus > .sapUiCalItemText {
+html.sap-desktop .sapUiCalItemSel:not(.sapUiCalItemNow):not(.sapUiCalItemSelBetween):focus > .sapUiCalItemText,
+.sapUiCalItemSel:not(.sapUiCalItemNow):not(.sapUiCalItemSelBetween):focus-visible > .sapUiCalItemText {
 	color: var(--sapContent_Selected_TextColor);
 }
 
-html.sap-desktop .sapUiSizeCompact .sapUiCalItemSel:not(.sapUiCalItemNow):not(.sapUiCalItemSelBetween):focus > .sapUiCalDayName {
+html.sap-desktop .sapUiSizeCompact .sapUiCalItemSel:not(.sapUiCalItemNow):not(.sapUiCalItemSelBetween):focus > .sapUiCalDayName,
+.sapUiSizeCompact .sapUiCalItemSel:not(.sapUiCalItemNow):not(.sapUiCalItemSelBetween):focus-visible > .sapUiCalDayName {
 	outline-color: var(--sapContent_ContrastFocusColor);
 }
 
 .sapUiCalItemWeekEnd,
-html.sap-desktop .sapUiCalItemWeekEnd:not(.sapUiCalItemSel):focus {
+html.sap-desktop .sapUiCalItemWeekEnd:not(.sapUiCalItemSel):focus,
+.sapUiCalItemWeekEnd:not(.sapUiCalItemSel):focus-visible {
 	background-color: var(--sapLegend_NonWorkingBackground);
 }
 
@@ -274,12 +272,14 @@ html.sap-desktop .sapUiCalDatesRow .sapUiCalItemWeekEnd:not(.sapUiCalItemSel):ho
 	color: inherit;
 }
 
-html.sap-desktop .sapUiCalRow .sapUiCalItemSel:not(.sapUiCalItemNow):not(.sapUiCalItemSelBetween):focus > .sapUiCalItemText {
+html.sap-desktop .sapUiCalRow .sapUiCalItemSel:not(.sapUiCalItemNow):not(.sapUiCalItemSelBetween):focus > .sapUiCalItemText,
+.sapUiCalRow .sapUiCalItemSel:not(.sapUiCalItemNow):not(.sapUiCalItemSelBetween):focus-visible > .sapUiCalItemText {
 	border-top-left-radius: 0.25rem;
 	border-bottom-left-radius: 0.25rem;
 }
 
-html.sap-desktop .sapUiCalItemSel:not(.sapUiCalItemNow):not(.sapUiCalItemSelBetween):focus > .sapUiCalDayName {
+html.sap-desktop .sapUiCalItemSel:not(.sapUiCalItemNow):not(.sapUiCalItemSelBetween):focus > .sapUiCalDayName,
+.sapUiCalItemSel:not(.sapUiCalItemNow):not(.sapUiCalItemSelBetween):focus-visible > .sapUiCalDayName {
 	border-top-left-radius: 0.25rem;
 	border-bottom-left-radius: 0.25rem;
 	border-top-right-radius: 0;
@@ -300,7 +300,8 @@ html.sap-desktop .sapUiCalItemSel:not(.sapUiCalItemNow):not(.sapUiCalItemSelBetw
 	}
 }
 
-html.sap-desktop .sapUiCalItem:focus > .sapUiCalItemText {
+html.sap-desktop .sapUiCalItem:focus > .sapUiCalItemText,
+.sapUiCalItem:focus-visible > .sapUiCalItemText {
 	position: static;
 	outline: none;
 
@@ -448,7 +449,7 @@ html.sap-desktop .sapUiCalItem:focus > .sapUiCalItemText {
 
 .sapUiCalItemOtherMonth {
 	background-color: var(--sapList_Background);
-	color: @_sap_ui_unified_Calendar_ItemOtherMonthColor;
+	color: var(--sapContent_LabelColor);
 }
 
 .sapUiCalItemOtherMonth.sapUiCalItemDsbl {
@@ -581,7 +582,8 @@ html.sap-desktop .sapUiSizeCompact .sapUiCalYearPicker.sapUiCalMonthSecType .sap
 	border: 0.0625rem solid var(--sapContent_FocusColor);
 }
 
-html.sap-desktop .sapUiCalItem.sapUiCalItemSel:focus > .sapUiCalItemText::after {
+html.sap-desktop .sapUiCalItem.sapUiCalItemSel:focus > .sapUiCalItemText::after,
+.sapUiCalItem.sapUiCalItemSel:not(.sapUiCalItemFocusFromTouch):focus-visible > .sapUiCalItemText::after {
 	border: 0.1875rem dotted var(--sapContent_FocusColor);
 	top: 0;
 	left: 0;
@@ -597,7 +599,8 @@ html.sap-desktop .sapUiCalItem.sapUiCalItemSel:focus > .sapUiCalItemText::after 
 	bottom: 0;
 }
 
-html.sap-desktop .sapUiCalItem.sapUiCalItemSel:not(.sapUiCalItemSelBetween):focus > .sapUiCalItemText::before {
+html.sap-desktop .sapUiCalItem.sapUiCalItemSel:not(.sapUiCalItemSelBetween):focus > .sapUiCalItemText::before,
+.sapUiCalItem.sapUiCalItemSel:not(.sapUiCalItemSelBetween):not(.sapUiCalItemFocusFromTouch):focus-visible > .sapUiCalItemText::before {
 	position: absolute;
 	content: '';
 	border-radius: 0.5rem;
@@ -619,15 +622,7 @@ html.sap-desktop .sapUiCalItem.sapUiCalItemSel:not(.sapUiCalItemSelBetween):focu
 	bottom: 0;
 }
 
-html.sap-desktop .sapUiCalItem.sapUiCalItemSel.sapUiCalItemNow:not(.sapUiCalItemSelBetween):focus > .sapUiCalItemText::before {
-	top: 0.1875rem;
-	left: 0.1875rem;
-	right: 0.1875rem;
-	bottom: 0.1875rem;
-	border-radius: 0.3125rem;
-	border-width: 0.0625rem;
-}
-
+html.sap-desktop .sapUiCalItem.sapUiCalItemSel.sapUiCalItemNow:not(.sapUiCalItemSelBetween):focus > .sapUiCalItemText::before,
 .sapUiCalItem.sapUiCalItemSel.sapUiCalItemNow:not(.sapUiCalItemSelBetween):not(.sapUiCalItemFocusFromTouch):focus-visible > .sapUiCalItemText::before {
 	top: 0.1875rem;
 	left: 0.1875rem;
@@ -638,7 +633,8 @@ html.sap-desktop .sapUiCalItem.sapUiCalItemSel.sapUiCalItemNow:not(.sapUiCalItem
 }
 
 
-html.sap-desktop .sapUiCalItem.sapUiCalItemSel:focus > .sapUiCalItemText::after {
+html.sap-desktop .sapUiCalItem.sapUiCalItemSel:focus > .sapUiCalItemText::after,
+.sapUiCalItem.sapUiCalItemSel:not(.sapUiCalItemFocusFromTouch):focus-visible > .sapUiCalItemText::after {
 	top: 0.125rem;
 	left: 0.125rem;
 	right: 0.125rem;
@@ -656,7 +652,8 @@ html.sap-desktop .sapUiCalItem.sapUiCalItemSel:focus > .sapUiCalItemText::after 
 	border: 0.125rem dotted var(--sapContent_FocusColor);
 }
 
-html.sap-desktop .sapUiCalItem.sapUiCalItemSel.sapUiCalItemSelBetween:focus > .sapUiCalItemText::after {
+html.sap-desktop .sapUiCalItem.sapUiCalItemSel.sapUiCalItemSelBetween:focus > .sapUiCalItemText::after,
+.sapUiCalItem.sapUiCalItemSel.sapUiCalItemSelBetween:not(.sapUiCalItemFocusFromTouch):focus-visible > .sapUiCalItemText::after {
 	top: 0;
 	left: 0;
 	right: 0;
@@ -693,15 +690,17 @@ html.sap-desktop .sapUiCalItem.sapUiCalItemSel.sapUiCalItemSelBetween:focus > .s
 
 .sapUiCalItemSel,
 html.sap-desktop .sapUiCalItemSel:hover,
-html.sap-desktop .sapUiCalItemSel:focus {
+html.sap-desktop .sapUiCalItemSel:focus,
+.sapUiCalItemSel:focus-visible {
 	border-radius: 0.5rem;
 }
 
 html.sap-desktop .sapUiCalItemSelBetween:hover {
-	background-color: @sapUiListSelectionHoverBackground;
+	background-color: var(--sapList_Hover_SelectionBackground);
 }
 
-html.sap-desktop .sapUiCalItemSelBetween:focus:not(:hover) {
+html.sap-desktop .sapUiCalItemSelBetween:focus:not(:hover),
+.sapUiCalItemSelBetween:focus-visible:not(:hover) {
 	background-color: var(--sapList_SelectionBackgroundColor);
 }
 
@@ -748,7 +747,8 @@ html.sap-desktop .sapUiCalItemSelBetween:focus:not(:hover) {
 	line-height: 0.625rem;
 }
 
-html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem:focus > .sapUiCalItemSecText {
+html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem:focus > .sapUiCalItemSecText,
+.sapUiCalMonthSecType .sapUiCalItem:focus-visible > .sapUiCalItemSecText {
 	line-height: 0.625rem;
 }
 
@@ -756,7 +756,8 @@ html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem:focus > .sapUiCalItemSecTex
 	width: 53%;
 }
 
-html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:focus > .sapUiCalItemSecText {
+html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:focus > .sapUiCalItemSecText,
+.sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:focus-visible > .sapUiCalItemSecText {
 	width: 53%;
 }
 
@@ -873,13 +874,15 @@ html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:focus > .sa
 
 }
 
-html.sap-desktop .sapUiCalItem.sapUiCalItemNow:focus .sapUiCalSpecialDate {
+html.sap-desktop .sapUiCalItem.sapUiCalItemNow:focus .sapUiCalSpecialDate,
+.sapUiCalItem.sapUiCalItemNow:focus-visible .sapUiCalSpecialDate {
 	width: calc(~'100% - 0.49rem');
 	bottom: 0.25rem;
 	left: 0.25rem;
 }
 
-html.sap-desktop .sapUiCalItem.sapUiCalItemNow:focus > .sapUiCalItemText::after {
+html.sap-desktop .sapUiCalItem.sapUiCalItemNow:focus > .sapUiCalItemText::after,
+.sapUiCalItem.sapUiCalItemNow:focus-visible > .sapUiCalItemText::after {
 	top: 0.125rem;
 	left: 0.125rem;
 	right: 0.125rem;
@@ -887,11 +890,13 @@ html.sap-desktop .sapUiCalItem.sapUiCalItemNow:focus > .sapUiCalItemText::after 
 	border-radius: 0.3125rem;
 }
 
-html.sap-desktop .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus .sapUiCalSpecialDate {
+html.sap-desktop .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus .sapUiCalSpecialDate,
+.sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus-visible .sapUiCalSpecialDate {
 	bottom: 0.35rem;
 }
 
-html.sap-desktop .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel.sapUiCalItemSelBetween:focus > .sapUiCalItemText::after {
+html.sap-desktop .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel.sapUiCalItemSelBetween:focus > .sapUiCalItemText::after,
+.sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel.sapUiCalItemSelBetween:focus-visible > .sapUiCalItemText::after {
 	top: 0.0625rem;
 	left: 0.0625rem;
 	right: 0.0625rem;
@@ -899,7 +904,8 @@ html.sap-desktop .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel.sapUiCalItemSelBe
 	border-radius: 0.25rem;
 }
 
-html.sap-desktop .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus > .sapUiCalItemText::before {
+html.sap-desktop .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus > .sapUiCalItemText::before,
+.sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus-visible > .sapUiCalItemText::before {
 	top: 0.25rem;
 	left: 0.25rem;
 	right: 0.25rem;
@@ -907,7 +913,8 @@ html.sap-desktop .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus > .sapUiCal
 	border-radius: 0.25rem;
 }
 
-html.sap-desktop .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus > .sapUiCalItemText::after {
+html.sap-desktop .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus > .sapUiCalItemText::after,
+.sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus-visible > .sapUiCalItemText::after {
 	top: 0.125rem;
 	left: 0.125rem;
 	right: 0.125rem;
@@ -915,17 +922,20 @@ html.sap-desktop .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus > .sapUiCal
 	border-radius: 0.3125rem;
 }
 
-html.sap-desktop .sapUiCalItem:focus .sapUiCalSpecialDate {
+html.sap-desktop .sapUiCalItem:focus .sapUiCalSpecialDate,
+.sapUiCalItem:focus-visible .sapUiCalSpecialDate {
 	bottom: 0.0625rem;
 	left: 0.0625rem;
 	width: calc(~'100% - 0.125rem');
 }
 
-html.sap-desktop .sapUiCalItem.sapUiCalItemSel:focus .sapUiCalSpecialDate {
+html.sap-desktop .sapUiCalItem.sapUiCalItemSel:focus .sapUiCalSpecialDate,
+.sapUiCalItem.sapUiCalItemSel:focus-visible .sapUiCalSpecialDate {
 	bottom: 0.125rem;
 }
 
-html.sap-desktop .sapUiCalItemSel:focus > .sapUiCalItemText::after {
+html.sap-desktop .sapUiCalItemSel:focus > .sapUiCalItemText::after,
+.sapUiCalItemSel:not(.sapUiCalItemFocusFromTouch):focus-visible > .sapUiCalItemText::after {
 	top: -0.01rem;
 	left: 0.025rem;
 	right: 0.025rem;
@@ -933,11 +943,13 @@ html.sap-desktop .sapUiCalItemSel:focus > .sapUiCalItemText::after {
 	border-radius: 0.5rem;
 }
 
-html.sap-desktop .sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:focus > .sapUiCalItemSecText {
+html.sap-desktop .sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:focus > .sapUiCalItemSecText,
+.sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:focus-visible > .sapUiCalItemSecText {
 	width: 60%;
 }
 
-html.sap-desktop .sapUiSizeCompact .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSelBetween:focus > .sapUiCalItemText::after {
+html.sap-desktop .sapUiSizeCompact .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSelBetween:focus > .sapUiCalItemText::after,
+.sapUiSizeCompact .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSelBetween:focus-visible > .sapUiCalItemText::after {
 	top: 0.0625rem;
 	left: 0.0625rem;
 	right: 0.0625rem;
@@ -945,11 +957,13 @@ html.sap-desktop .sapUiSizeCompact .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel
 	border-radius: 0.325rem;
 }
 
-html.sap-desktop .sapUiSizeCompact .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus .sapUiCalSpecialDate {
+html.sap-desktop .sapUiSizeCompact .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus .sapUiCalSpecialDate,
+.sapUiSizeCompact .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSel:focus-visible .sapUiCalSpecialDate {
 	bottom: 0.25rem;
 }
 
-html.sap-desktop .sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem:focus > .sapUiCalItemSecText {
+html.sap-desktop .sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem:focus > .sapUiCalItemSecText,
+.sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem:focus-visible > .sapUiCalItemSecText {
 	padding-bottom: 0.875rem;
 }
 
@@ -1092,13 +1106,13 @@ html.sap-desktop .sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem:focus > .
 	.@{class}.sapUiCalItemNow > .sapUiCalSpecialDate {
 		box-sizing: border-box;
 		height: 0.3125rem;
-		border-bottom-left-radius: ~"calc(var(--sapElement_BorderCornerRadius) / 2)";
-		border-bottom-right-radius: ~"calc(var(--sapElement_BorderCornerRadius) / 2)";
+		border-bottom-left-radius: ~'calc(var(--sapElement_BorderCornerRadius) / 2)';
+		border-bottom-right-radius: ~'calc(var(--sapElement_BorderCornerRadius) / 2)';
 	}
 
 	.@{class}.sapUiCalItemSel.sapUiCalItemNow .sapUiCalItemText {
-		border-top-left-radius: ~"calc(var(--sapElement_BorderCornerRadius) / 2)";
-		border-top-right-radius: ~"calc(var(--sapElement_BorderCornerRadius) / 2)";
+		border-top-left-radius: ~'calc(var(--sapElement_BorderCornerRadius) / 2)';
+		border-top-right-radius: ~'calc(var(--sapElement_BorderCornerRadius) / 2)';
 	}
 
 	html.sap-desktop .sapUiCal:not(.sapUiCalDateInt) .sapUiCalItem:not(.sapUiCalItemSel) {
@@ -1118,23 +1132,23 @@ html.sap-desktop .sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem:focus > .
 	}
 }
 
-.dayColorMixIn(sapUiCalItemType01, @_sap_ui_unified_Calendar_sapUiCalItemType01);
-.dayColorMixIn(sapUiCalItemType02, @_sap_ui_unified_Calendar_sapUiCalItemType02);
-.dayColorMixIn(sapUiCalItemType03, @_sap_ui_unified_Calendar_sapUiCalItemType03);
-.dayColorMixIn(sapUiCalItemType04, @_sap_ui_unified_Calendar_sapUiCalItemType04);
-.dayColorMixIn(sapUiCalItemType05, @_sap_ui_unified_Calendar_sapUiCalItemType05);
-.dayColorMixIn(sapUiCalItemType06, @_sap_ui_unified_Calendar_sapUiCalItemType06);
-.dayColorMixIn(sapUiCalItemType07, @_sap_ui_unified_Calendar_sapUiCalItemType07);
-.dayColorMixIn(sapUiCalItemType08, @_sap_ui_unified_Calendar_sapUiCalItemType08);
-.dayColorMixIn(sapUiCalItemType09, @_sap_ui_unified_Calendar_sapUiCalItemType09);
-.dayColorMixIn(sapUiCalItemType10, @_sap_ui_unified_Calendar_sapUiCalItemType10);
-.dayColorMixIn(sapUiCalItemType11, @_sap_ui_unified_Calendar_sapUiCalItemType11);
-.dayColorMixIn(sapUiCalItemType12, @_sap_ui_unified_Calendar_sapUiCalItemType12);
-.dayColorMixIn(sapUiCalItemType13, @_sap_ui_unified_Calendar_sapUiCalItemType13);
-.dayColorMixIn(sapUiCalItemType14, @_sap_ui_unified_Calendar_sapUiCalItemType14);
-.dayColorMixIn(sapUiCalItemType15, @_sap_ui_unified_Calendar_sapUiCalItemType15);
-.dayColorMixIn(sapUiCalItemType16, @_sap_ui_unified_Calendar_sapUiCalItemType16);
-.dayColorMixIn(sapUiCalItemType17, @_sap_ui_unified_Calendar_sapUiCalItemType17);
-.dayColorMixIn(sapUiCalItemType18, @_sap_ui_unified_Calendar_sapUiCalItemType18);
-.dayColorMixIn(sapUiCalItemType19, @_sap_ui_unified_Calendar_sapUiCalItemType19);
-.dayColorMixIn(sapUiCalItemType20, @_sap_ui_unified_Calendar_sapUiCalItemType20);
+.dayColorMixIn(sapUiCalItemType01, var(--_sap_ui_unified_Calendar_sapUiCalItemType01));
+.dayColorMixIn(sapUiCalItemType02, var(--_sap_ui_unified_Calendar_sapUiCalItemType02));
+.dayColorMixIn(sapUiCalItemType03, var(--_sap_ui_unified_Calendar_sapUiCalItemType03));
+.dayColorMixIn(sapUiCalItemType04, var(--_sap_ui_unified_Calendar_sapUiCalItemType04));
+.dayColorMixIn(sapUiCalItemType05, var(--_sap_ui_unified_Calendar_sapUiCalItemType05));
+.dayColorMixIn(sapUiCalItemType06, var(--_sap_ui_unified_Calendar_sapUiCalItemType06));
+.dayColorMixIn(sapUiCalItemType07, var(--_sap_ui_unified_Calendar_sapUiCalItemType07));
+.dayColorMixIn(sapUiCalItemType08, var(--_sap_ui_unified_Calendar_sapUiCalItemType08));
+.dayColorMixIn(sapUiCalItemType09, var(--_sap_ui_unified_Calendar_sapUiCalItemType09));
+.dayColorMixIn(sapUiCalItemType10, var(--_sap_ui_unified_Calendar_sapUiCalItemType10));
+.dayColorMixIn(sapUiCalItemType11, var(--_sap_ui_unified_Calendar_sapUiCalItemType11));
+.dayColorMixIn(sapUiCalItemType12, var(--_sap_ui_unified_Calendar_sapUiCalItemType12));
+.dayColorMixIn(sapUiCalItemType13, var(--_sap_ui_unified_Calendar_sapUiCalItemType13));
+.dayColorMixIn(sapUiCalItemType14, var(--_sap_ui_unified_Calendar_sapUiCalItemType14));
+.dayColorMixIn(sapUiCalItemType15, var(--_sap_ui_unified_Calendar_sapUiCalItemType15));
+.dayColorMixIn(sapUiCalItemType16, var(--_sap_ui_unified_Calendar_sapUiCalItemType16));
+.dayColorMixIn(sapUiCalItemType17, var(--_sap_ui_unified_Calendar_sapUiCalItemType17));
+.dayColorMixIn(sapUiCalItemType18, var(--_sap_ui_unified_Calendar_sapUiCalItemType18));
+.dayColorMixIn(sapUiCalItemType19, var(--_sap_ui_unified_Calendar_sapUiCalItemType19));
+.dayColorMixIn(sapUiCalItemType20, var(--_sap_ui_unified_Calendar_sapUiCalItemType20));

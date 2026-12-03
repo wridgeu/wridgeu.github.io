@@ -26,7 +26,7 @@ sap.ui.define([
 	 * Extension for OAuth 3LO.
 	 *
 	 * @author SAP SE
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @private
 	 * @since 1.124

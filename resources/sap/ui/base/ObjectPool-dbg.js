@@ -59,7 +59,7 @@ sap.ui.define(['./Object'],
 	 *
 	 * @extends sap.ui.base.Object
 	 * @author SAP SE
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 * @alias sap.ui.base.ObjectPool
 	 * @public
 	 */

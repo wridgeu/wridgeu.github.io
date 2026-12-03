@@ -3,8 +3,10 @@
 /* Base theme                        */
 /* ================================= */
 
-@_sap_m_SelectList_ItemHeight: 2.5rem;
-@_sap_m_SelectList_ItemCompactHeight: 2rem;
+.sapUI5Scope {
+	--_sap_m_SelectList_ItemHeight: 2.5rem;
+	--_sap_m_SelectList_ItemCompactHeight: 2rem;
+}
 
 /* commons styles */
 
@@ -34,11 +36,10 @@
 .sapMSelectListItemBase {
 	outline: none;
 	-webkit-user-select: none;
-	-moz-user-select: none;
 	user-select: none;
 	color: var(--sapList_TextColor);
-	font-size: @sapMFontMediumSize;
-	height: @_sap_m_SelectList_ItemHeight;
+	font-size: var(--sapFontSize);
+	height: var(--_sap_m_SelectList_ItemHeight);
 	cursor: pointer;
 }
 
@@ -47,7 +48,7 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	padding: 0 1rem 0 1rem;
-	line-height: @_sap_m_SelectList_ItemHeight;
+	line-height: var(--_sap_m_SelectList_ItemHeight);
 }
 
 .sapMSelectListItemIcon {
@@ -117,14 +118,31 @@ html.sap-desktop .sapMSelectListItemBase:focus {
 	border: 1px solid var(--sapList_BorderColor);
 }
 
+/* group header */
+
+.sapMSelectListGroupItem {
+	padding: 1.25rem 1rem 0.5rem;
+	font-size: var(--sapFontHeader6Size);
+	font-weight: bold;
+	color: var(--sapList_TableGroupHeaderTextColor);
+	background-color: var(--sapList_GroupHeaderBackground);
+	border-bottom: 1px solid var(--sapList_GroupHeaderBorderColor);
+	cursor: default;
+	pointer-events: none;
+}
+
 /* compact size  */
 
 /* commons styles */
 
 .sapUiSizeCompact .sapMSelectListItemBase {
-	height: @_sap_m_SelectList_ItemCompactHeight;
+	height: var(--_sap_m_SelectList_ItemCompactHeight);
 }
 
 .sapUiSizeCompact .sapMSelectListItem {
-	line-height: @_sap_m_SelectList_ItemCompactHeight;
+	line-height: var(--_sap_m_SelectList_ItemCompactHeight);
+}
+
+.sapUiSizeCompact .sapMSelectListGroupItem {
+	padding: 0.625rem 1rem 0.25rem;
 }

@@ -292,40 +292,75 @@ sap.ui.define([
 		},
 
 		/**
-		 * Builds a query string from the given parameter map. Takes care of encoding, but ensures
+		 * Builds a query string from the given options map. Takes care of encoding, but ensures
 		 * that the characters "$", "(", ")", ";" and "=" are not encoded, so that OData queries
-		 * remain readable. A parameter starting with "$$" is meant to be internal and does not
+		 * remain readable. A query option starting with "$$" is meant to be internal and does not
 		 * become part of the query string.
 		 *
 		 * ';' is not encoded although RFC 1866 encourages its usage as separator between query
-		 * parameters. However OData Version 4.0 Part 2 specifies that only '&' is a valid
+		 * options. However OData Version 4.0 Part 2 specifies that only '&' is a valid
 		 * separator.
 		 *
-		 * @param {object} [mParameters]
+		 * @param {object} [mQueryOptions]
 		 *   A map of key-value pairs representing the query string, the value in this pair has to
 		 *   be a string or an array of strings; if it is an array, the resulting query string
 		 *   repeats the key for each array value
 		 *   Examples:
 		 *   buildQuery({foo : "bar", "bar" : "baz"}) results in the query string "?foo=bar&bar=baz"
 		 *   buildQuery({foo : ["bar", "baz"]}) results in the query string "?foo=bar&foo=baz"
+		 * @param {string} [mQueryOptions.$apply]
+		 *   Prerequisite for falsy "$$applyWithSelect"; enhanced with "$$filterBeforeAggregate"
+		 * @param {boolean|string[]} [mQueryOptions.$$applyWithSelect]
+		 *   Either <code>false</code> (which means that "$apply" must not be combined with
+		 *   "$expand" and "$select" at all) or a sorted <code>string[]</code> containing all
+		 *   property names which need to be added to "$select" (while keeping "$expand" as is)
+		 * @param {string} [mQueryOptions.$expand]
+		 *   System query option to be ignored via "$$applyWithSelect"
+		 * @param {string} [mQueryOptions.$$filterBeforeAggregate]
+		 *   The value for a filter which is applied before the aggregation; it is turned into a
+		 *   "filter()" transformation and added in front of "$apply" if both are present
+		 * @param {string} [mQueryOptions.$select]
+		 *   System query option to be enhanced or ignored via "$$applyWithSelect"
 		 * @param {boolean} [bSortSystemQueryOptions]
 		 *   Whether system query options are sorted alphabetically and moved to the query string's
 		 *   end
 		 * @returns {string}
-		 *   The query string; it is empty if there are no parameters; it starts with "?" otherwise
+		 *   The query string; it is empty if there are no options; it starts with "?" otherwise
 		 *
 		 * @public
 		 */
-		buildQuery : function (mParameters, bSortSystemQueryOptions) {
+		buildQuery : function (mQueryOptions, bSortSystemQueryOptions) {
 			var aKeys, aQuery;
 
-			if (!mParameters) {
+			if (!mQueryOptions) {
 				return "";
 			}
 
-			aKeys = Object.keys(mParameters).filter((sKey) => !sKey.startsWith("$$"));
+			aKeys = Object.keys(mQueryOptions).filter((sKey) => !sKey.startsWith("$$"));
 			if (aKeys.length === 0) {
 				return "";
+			}
+			if ("$$applyWithSelect" in mQueryOptions) {
+				if (mQueryOptions.$$applyWithSelect) {
+					bSortSystemQueryOptions = true;
+					if (!("$select" in mQueryOptions)) {
+						aKeys.push("$select"); // also take $select added below into account
+					}
+					mQueryOptions = {
+						...mQueryOptions,
+						$select : _Helper.getJoinedPaths(mQueryOptions.$$applyWithSelect,
+							mQueryOptions.$select)
+					};
+				} else if (mQueryOptions.$apply) { // cannot combine w/ $expand/$select
+					aKeys = aKeys.filter((sKey) => sKey !== "$expand" && sKey !== "$select");
+				} // else: ignore falsy $$applyWithSelect in case no $apply present (anymore)
+			}
+			if (mQueryOptions.$$filterBeforeAggregate && mQueryOptions.$apply) {
+				mQueryOptions = {
+					...mQueryOptions,
+					$apply : "filter(" + mQueryOptions.$$filterBeforeAggregate + ")/"
+						+ mQueryOptions.$apply
+				};
 			}
 
 			if (bSortSystemQueryOptions) { // sort only system query options, and keep them last
@@ -336,7 +371,7 @@ sap.ui.define([
 			}
 			aQuery = [];
 			aKeys.forEach(function (sKey) {
-				var vValue = mParameters[sKey];
+				var vValue = mQueryOptions[sKey];
 
 				if (Array.isArray(vValue)) {
 					vValue.forEach(function (sItem) {
@@ -849,7 +884,7 @@ sap.ui.define([
 		 * Decomposes the given error into an array of errors, one for each of the given requests.
 		 *
 		 * @param {Error} oError
-		 *   The error created by {@link .createError}.
+		 *   The error created by {@link #.createError}.
 		 * @param {object} oError.error
 		 *   An error response as sent from the OData server
 		 * @param {object[]} [oError.error.details]
@@ -1102,7 +1137,7 @@ sap.ui.define([
 		 * Extracts all (top and detail) messages from the given error instance.
 		 *
 		 * @param {Error} oError
-		 *   An error instance as created by {@link .createError} or {@link .decomposeError}
+		 *   An error instance as created by {@link #.createError} or {@link #.decomposeError}
 		 * @param {object} [oError.error]
 		 *   An error response as sent from the OData server
 		 * @param {object[]} [oError.error.details]
@@ -1305,7 +1340,10 @@ sap.ui.define([
 		 * @param {any} vValue
 		 *   The value according to "OData JSON Format Version 4.01" section "7.1 Primitive Value"
 		 * @param {string} sType
-		 *   The OData Edm type, e.g. "Edm.String"
+		 *   The name of the type, e.g. "Edm.String"
+		 * @param {object} [oTypeMetadata]
+		 *   The type metadata for non-Edm types (as returned by
+		 *   {@link sap.ui.model.odata.v4.ODataMetaModel#fetchObject})
 		 * @returns {string}
 		 *   The literal according to "OData Version 4.01 Part 2: URL Conventions" section
 		 *   "5.1.1.14.1 Primitive Literals"
@@ -1314,7 +1352,7 @@ sap.ui.define([
 		 *
 		 * @public
 		 */
-		formatLiteral : function (vValue, sType) {
+		formatLiteral : function (vValue, sType, oTypeMetadata) {
 			if (vValue === undefined) {
 				throw new Error("Illegal value: undefined");
 			}
@@ -1350,6 +1388,9 @@ sap.ui.define([
 					return "'" + String(vValue).replace(rSingleQuote, "''") + "'";
 
 				default:
+					if (oTypeMetadata?.$kind === "EnumType") {
+						return sType + "'" + vValue + "'";
+					}
 					throw new Error("Unsupported type: " + sType);
 			}
 		},
@@ -1562,6 +1603,26 @@ sap.ui.define([
 		},
 
 		/**
+		 * Joins a comma separated list with an array and again returns a comma separated list,
+		 * sorted and w/o duplicates.
+		 *
+		 * @param {string[]} aPaths
+		 *   Read-only list of paths, sorted and w/o duplicates
+		 * @param {string} [sPathList]
+		 *   Optional comma separated list of paths (unsorted, maybe duplicates)
+		 * @returns {string}
+		 *   Comma separated list of paths, sorted and w/o duplicates; possibly empty
+		 */
+		getJoinedPaths : function (aPaths, sPathList) {
+			if (sPathList) {
+				const oPathSet = new Set(aPaths);
+				sPathList.split(",").forEach((sPath) => oPathSet.add(sPath));
+				aPaths = Array.from(oPathSet).sort();
+			}
+			return aPaths.join(",");
+		},
+
+		/**
 		 * Returns a filter identifying the given instance via its key properties.
 		 *
 		 * @param {object} oInstance
@@ -1753,7 +1814,7 @@ sap.ui.define([
 		 * @public
 		 */
 		getMissingPropertyPaths : function (vEntityOrCollection, mQueryOptions) {
-			return (mQueryOptions.$select || []).concat(Object.keys(mQueryOptions.$expand || {}))
+			return (mQueryOptions.$select ?? []).concat(Object.keys(mQueryOptions.$expand ?? {}))
 				.filter(function (sPath) {
 					return _Helper.isMissingProperty(vEntityOrCollection, sPath);
 				});
@@ -1855,7 +1916,7 @@ sap.ui.define([
 				});
 			}
 
-			return mQueryOptions || {};
+			return mQueryOptions ?? {};
 		},
 
 		/**
@@ -1942,8 +2003,8 @@ sap.ui.define([
 			function isUsed(sPath, mQueryOptionsForPath) {
 				let bPathMatchedExpand = false;
 				// if there is no $select the standard select is used (corresponding to "*")
-				const aSelect = mQueryOptionsForPath.$select || ["*"];
-				const mExpand = mQueryOptionsForPath.$expand || {};
+				const aSelect = mQueryOptionsForPath.$select ?? ["*"];
+				const mExpand = mQueryOptionsForPath.$expand ?? {};
 				return sPath === "*" || sPath in mExpand || aSelect.includes(sPath)
 					|| aSelect.some((sSelect) => isRelated(sPath, sSelect))
 					// check whether the path can be reached via expanded navigation properties
@@ -1968,7 +2029,7 @@ sap.ui.define([
 
 		/**
 		 * Tells whether <code>sPath</code> has <code>sBasePath</code> as path prefix. It returns
-		 * <code>true</code> iff {@link .getRelativePath} does not return <code>undefined</code>.
+		 * <code>true</code> iff {@link #.getRelativePath} does not return <code>undefined</code>.
 		 *
 		 * @param {string} sPath The path
 		 * @param {string} sBasePath The base path
@@ -2207,7 +2268,7 @@ sap.ui.define([
 			}
 
 			if (aPaths.includes("*")) {
-				aSelects = (mCacheQueryOptions && mCacheQueryOptions.$select || []).slice();
+				aSelects = mCacheQueryOptions?.$select?.slice() ?? [];
 				if (sMessagesPath && !aSelects.includes(sMessagesPath)) {
 					aSelects.push(sMessagesPath);
 				}
@@ -2250,7 +2311,7 @@ sap.ui.define([
 						// details of the navigation property may change, compute intersection
 						// recursively
 						mChildQueryOptions = _Helper.intersectQueryOptions(
-							mCacheQueryOptions.$expand[sNavigationPropertyPath] || {},
+							mCacheQueryOptions.$expand[sNavigationPropertyPath] ?? {},
 							aStrippedPaths, fnFetchMetadata, sMetaPath,
 							sPrefixedNavigationPropertyPath);
 						if (mChildQueryOptions) {
@@ -2832,15 +2893,15 @@ sap.ui.define([
 		 * @public
 		 */
 		restoreUpdatingProperties : function (oOld, oNew) {
-			var oTempNew = oNew || {};
-
-			Object.keys(oOld || {}).forEach(function (sProperty) {
+			for (const sProperty in oOld) {
 				if (sProperty.startsWith("@")) {
-					return; // skip annotations
+					continue; // skip annotations
 				}
 				if (Array.isArray(oOld[sProperty])) {
-					return; // skip arrays
+					continue; // skip arrays
 				}
+
+				const oTempNew = oNew ?? {};
 				if (typeof oOld[sProperty] === "object") {
 					oTempNew[sProperty]
 						= _Helper.restoreUpdatingProperties(oOld[sProperty], oTempNew[sProperty]);
@@ -2850,7 +2911,8 @@ sap.ui.define([
 					oTempNew[sProperty + "@$ui5.updating"] = oOld[sProperty + "@$ui5.updating"];
 					oNew = oTempNew;
 				}
-			});
+			}
+
 			return oNew;
 		},
 
@@ -3041,7 +3103,10 @@ sap.ui.define([
 					vTargetProperty = oTarget[sProperty];
 
 				if (sProperty === "@$ui5._") {
-					_Helper.copyPrivateAnnotation(oSource, "predicate", oTarget, true);
+					const sSourcePredicate = _Helper.getPrivateAnnotation(oSource, "predicate");
+					if (sSourcePredicate) {
+						 _Helper.setPrivateAnnotation(oTarget, "predicate", sSourcePredicate);
+					}
 				} else if (Array.isArray(vSourceProperty)) {
 					// copy complete collection
 					oTarget[sProperty] = vSourceProperty;
@@ -3049,7 +3114,7 @@ sap.ui.define([
 						/*bForceUpdate*/false, /*bInArray*/true);
 				} else if (vSourceProperty && typeof vSourceProperty === "object") {
 					vTargetProperty = oTarget[sProperty]
-						= _Helper.updateAll(mChangeListeners, sPropertyPath, vTargetProperty || {},
+						= _Helper.updateAll(mChangeListeners, sPropertyPath, vTargetProperty ?? {},
 								vSourceProperty);
 					_Helper.fireChange(mChangeListeners, sPropertyPath, vTargetProperty);
 				} else if (vTargetProperty !== vSourceProperty) {
@@ -3176,23 +3241,24 @@ sap.ui.define([
 
 			// single-valued
 			const mQueryOptionsForEntity = _Helper.getQueryOptionsForPath(mQueryOptions, sPath);
-			Object.keys(mQueryOptionsForEntity.$expand || {}).forEach(function (sExpandPath) {
+			for (const sExpandPath in mQueryOptionsForEntity.$expand) {
 				const oNestedTargetEntity = _Helper.drillDown(oTargetEntity, sExpandPath);
 				// sent and single-valued
 				if (oNestedTargetEntity && !Array.isArray(oNestedTargetEntity)) {
 					bDeepCreate = true; // they are updated with the top-level entity
 				}
-			});
+			}
 
 			// collection-valued
-			Object.keys(mSelectForMetaPath || {}).filter(function (sMetaPath) {
-				return !sMetaPath.includes("/"); // only look at the direct descendants
-			}).forEach(function (sSegment) {
+			for (const sSegment in mSelectForMetaPath) {
+				if (sSegment.includes("/")) {
+					continue; // only look at the direct descendants
+				}
 				const aNestedCreatedEntities = oCreatedEntity[sSegment];
 				if (!aNestedCreatedEntities) { // create not called in this nested collection
 					// #addTransientEntity added this in preparation of a deep create
 					delete oTargetEntity[sSegment];
-					return;
+					continue;
 				}
 
 				// copy the collection into the target entity and set the additional properties
@@ -3229,7 +3295,7 @@ sap.ui.define([
 				});
 
 				bDeepCreate = true;
-			});
+			}
 
 			return bDeepCreate;
 		},
@@ -3388,7 +3454,7 @@ sap.ui.define([
 						}
 					} else if (vSourceProperty && typeof vSourceProperty === "object"
 							&& !sProperty.includes("@")) {
-						oTarget[sProperty] = update(sPropertyPath, vSelected, vTargetProperty || {},
+						oTarget[sProperty] = update(sPropertyPath, vSelected, vTargetProperty ?? {},
 							vSourceProperty);
 						_Helper.fireChange(mChangeListeners, sPropertyPath, vSourceProperty);
 					} else if (vTargetProperty !== vSourceProperty

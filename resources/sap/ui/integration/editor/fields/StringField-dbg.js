@@ -57,7 +57,7 @@ sap.ui.define([
 	 * @alias sap.ui.integration.editor.fields.StringField
 	 * @author SAP SE
 	 * @since 1.83.0
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 * @private
 	 * @ui5-restricted
 	 */

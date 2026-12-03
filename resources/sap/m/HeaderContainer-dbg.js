@@ -125,7 +125,7 @@ sap.ui.define([
 		 * @since 1.44.0
 		 *
 		 * @author SAP SE
-		 * @version 1.152.0
+		 * @version 1.154.0
 		 *
 		 * @public
 		 * @alias sap.m.HeaderContainer

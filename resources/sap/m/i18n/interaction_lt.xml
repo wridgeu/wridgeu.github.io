@@ -95,9 +95,16 @@
 				</ul>
 			</description>
 		</interaction>
+		<interaction> <kbd>Ctrl + A</kbd> <description>
+				<p><span class="emphasis">Jei įjungtas kelių eilučių pasirinkimas:</span></p>
+				<p>Jei suaktyvinta eilutė, langelis arba langelyje esantis valdiklis, pasirinkimas perjungiamas. Jei pasirinktos ne visos eilutės, dabar pasirinktos visos eilutės. Jei visos eilutės jau pasirinktos, visų eilučių pasirinkimas pašalinamas.</p>
+				<p>Spartusis klavišas neturi jokios įtakos, jei suaktyvintas stulpelio antraštės langelis arba teksto įvesties laukas, nes šiuo atveju naršyklė apdoroja teksto pasirinkimą.</p>
+			</description>
+		</interaction>
 		<interaction> <kbd>Ctrl + Shift + A</kbd> <description>
-				<p><span class="emphasis">Jei įgalintas langelių pasirinkimas:</span></p>
-				<p>Jei suaktyvinta lentelėje, pašalinamas visų eilučių ir langelių pasirinkimas.</p>
+				<p><span class="emphasis">Jei įjungtas kelių eilučių pasirinkimas:</span></p>
+				<p>Jei suaktyvinta eilutė, langelis arba langelyje esantis valdiklis, pašalinamas visų eilučių pasirinkimas.</p>
+				<p>Spartusis klavišas neturi jokios įtakos, jei suaktyvintas stulpelio antraštės langelis arba teksto įvesties laukas, nes šiuo atveju naršyklė apdoroja teksto pasirinkimą.</p>
 			</description>
 		</interaction>
 		<interaction> <kbd>Escape</kbd> <description>
@@ -110,16 +117,16 @@
 			</description>
 		</interaction>
 		<interaction> <kbd>F7</kbd> <description>
-				<p>Jei suaktyvinta langelyje redagavimo režimu, suaktyvinama eilutė.</p>
+				<p>Jei suaktyvinta langelyje redagavimo režimu, suaktyvinimas perkeliamas į eilutę.</p>
 			</description>
 		</interaction>
 		<interaction> <kbd>Shift + MouseClick</kbd> <description>
-				<p><span class="emphasis">Jei įgalintas langelių pasirinkimas:</span></p>
+				<p><span class="emphasis">Jei įgalintas langelių pasirinkimas</span>:</p>
 				<p>Jei pasirinkti langeliai, spustelėjus <kbd>Shift + MouseClick</kbd> kitame langelyje pasirinkimas išplečiamas iki paspausto langelio.</p>
 			</description>
 		</interaction>
 		<interaction> <kbd>Ctrl + C</kbd> <description>
-				<p>Esant galimybei ir įjungus funkciją pasirinktos eilutės ir langeliai nukopijuojami į mainų sritį.</p>
+				<p>Įjungus funkciją pasirinktos eilutės ir langeliai nukopijuojami į mainų sritį (esant galimybei).</p>
 			</description>
 		</interaction>
 		<interaction> <kbd>Ctrl + V</kbd> <description>
@@ -134,7 +141,7 @@
 			</description> 
 		</interaction>
 		<interaction> <kbd>PageUp</kbd> <description>
-				<p>Uždaromas dialogo lango Mano rakursai“ iškylantysis klaidos langas.</p>
+				<p>Uždaromas dialogo lango „Mano rakursai“ iškylantysis klaidos langas.</p>
 			</description>
 		</interaction>
 		<interaction> <kbd>Ctrl + Enter</kbd> <description>

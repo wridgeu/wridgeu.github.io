@@ -75,7 +75,7 @@ sap.ui.define([
 	 *   A map of query parameters as described in
 	 *   {@link sap.ui.model.odata.v4.lib._Helper.buildQuery}; used only to request the CSRF token
 	 * @param {object} oModelInterface
-	 *   An interface allowing to call back to the owning model (see {@link .create})
+	 *   An interface allowing to call back to the owning model (see {@link #.create})
 	 * @param {string} sODataVersion
 	 *   The version of the OData service. Supported values are "2.0", "4.0", and "4.01".
 	 * @param {boolean} [bWithCredentials]
@@ -1000,7 +1000,7 @@ sap.ui.define([
 
 				this.mTypeForMetaPath[sMetaPath] = oType;
 
-				(oType.$Key || []).forEach((vKey) => {
+				oType.$Key?.forEach((vKey) => {
 					if (typeof vKey === "object") {
 						// key has an alias
 						vKey = vKey[Object.keys(vKey)[0]];
@@ -1501,7 +1501,7 @@ sap.ui.define([
 	 */
 	_Requestor.prototype.processBatch = function (sGroupId) {
 		var bHasChanges,
-			aRequests = this.mBatchQueue[sGroupId] || [],
+			aRequests = this.mBatchQueue[sGroupId] ?? [],
 			that = this;
 
 		/*
@@ -2421,7 +2421,8 @@ sap.ui.define([
 
 	/**
 	 * Sets the session context. Starts a keep-alive timer in case there is a session context and
-	 * a timeout of 60 seconds or more is indicated. This timer runs for at most 30 minutes.
+	 * a timeout of 60 seconds or more is indicated. This timer sends a keep-alive request every
+	 * 60 seconds and runs for at most 30 minutes.
 	 *
 	 * @param {string} [sContextId] The value of the header 'SAP-ContextId'
 	 * @param {string} [sSAPHttpSessionTimeout] The value of the header 'SAP-Http-Session-Timeout',
@@ -2466,7 +2467,7 @@ sap.ui.define([
 								that.clearSessionContext(/*bTimeout*/true);
 							} // else keep the timer running
 						});
-				}, (iTimeoutSeconds - 5) * 1000);
+				}, 60 * 1000); // ping every 60s
 			} else if (sSAPHttpSessionTimeout !== null) {
 				Log.warning("Unsupported SAP-Http-Session-Timeout header", sSAPHttpSessionTimeout,
 					sClassName);

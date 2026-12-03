@@ -37,7 +37,7 @@ sap.ui.define([
 	 * @alias sap.ui.integration.designtime.baseEditor.PropertyEditor
 	 * @author SAP SE
 	 * @since 1.73.0
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 * @private
 	 * @ui5-restricted
 	 */

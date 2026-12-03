@@ -56,6 +56,7 @@ sap.ui.define([
 	"sap/base/util/deepEqual",
 	"sap/base/Log",
 	"sap/m/List",
+	"sap/ui/core/delegate/ItemNavigation",
 	"sap/ui/thirdparty/jquery",
 	// jQuery Plugin "control"
 	"sap/ui/dom/jquery/control"
@@ -110,6 +111,7 @@ sap.ui.define([
 	deepEqual,
 	Log,
 	List,
+	ItemNavigation,
 	jQuery
 ) {
 	"use strict";
@@ -210,7 +212,7 @@ sap.ui.define([
 	 * {@link sap.m.PlanningCalendarView PlanningCalendarView}'s properties.
 	 *
 	 * @extends sap.ui.core.Control
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @constructor
 	 * @public
@@ -904,6 +906,23 @@ sap.ui.define([
 					}
 				}.bind(this));
 				this._adjustColumnHeadersTopOffset();
+
+				// On non-desktop, renderers skip sapMLIBFocusable/sapMTableRowCustomFocus and tabindex.
+				// Add them here so rows are keyboard-focusable when using an external keyboard on mobile/tablet.
+				if (Device.system.desktop) {
+					return;
+				}
+
+				const oNavigationRoot = oTable.getNavigationRoot();
+				if (!oNavigationRoot) {
+					return;
+				}
+
+				const aTableRows = Array.from(oNavigationRoot.querySelectorAll(".sapMListTblRow, .sapMListTblSubRow"));
+				aTableRows.forEach(function (oRow) {
+					oRow.classList.add("sapMLIBFocusable", "sapMTableRowCustomFocus");
+					oRow.setAttribute("tabindex", "-1");
+				});
 			}
 		}, false, this);
 		oTable.getStickyFocusOffset = getStickyFocusOffset.bind(this);
@@ -918,6 +937,45 @@ sap.ui.define([
 				return !oDomRef.classList.contains("sapMTblItemNav");
 			});
 			oItemNavigation.setItemDomRefs(aItemDomRefs);
+			// On non-desktop, Table.setNavigationItems sets multi-column grid mode based on visible columns.
+			// Since we add only row elements (not cells) to the item refs on mobile, reset to single-column
+			// mode so arrow down moves one row at a time instead of skipping by column count.
+			if (!Device.system.desktop) {
+				oItemNavigation.setTableMode(true, true).setColumns(1);
+			}
+		};
+
+		// On non-desktop devices with external keyboards, ListBase skips ItemNavigation entirely.
+		// Override on the instance level to initialize it so row navigation works.
+		var fnOriginalStartItemNavigation = oTable._startItemNavigation.bind(oTable);
+		oTable._startItemNavigation = function(bIfNeeded) {
+			fnOriginalStartItemNavigation(bIfNeeded);
+
+			if (Device.system.desktop || !this.getDomRef() || this._oItemNavigation) {
+				return;
+			}
+
+			const oNavigationRoot = this.getNavigationRoot();
+			if (!oNavigationRoot) {
+				return;
+			}
+
+			const oItemNavigation = new ItemNavigation();
+			oItemNavigation.setCycling(false);
+			oItemNavigation.setTabIndex0(0);
+			oItemNavigation.iActiveTabIndex = -1;
+			oItemNavigation.setTableMode(true, true).setColumns(1);
+			oItemNavigation.setDisabledModifiers({
+				sapnext: ["alt", "meta", "ctrl"],
+				sapprevious: ["alt", "meta", "ctrl"]
+			});
+			this._oItemNavigation = oItemNavigation;
+			this.addDelegate(oItemNavigation);
+
+			oItemNavigation.setPageSize(this.getGrowingThreshold());
+			oItemNavigation.setRootDomRef(oNavigationRoot);
+			this.setNavigationItems(oItemNavigation, oNavigationRoot);
+			this._bItemNavigationInvalidated = false;
 		};
 
 		this.setAggregation("table", oTable, true);
@@ -1121,9 +1179,8 @@ sap.ui.define([
 	 * @private
 	 */
 	PlanningCalendar.prototype._createHeader = function () {
-		var oHeader = new PlanningCalendarHeader(this.getId() + "-Header", {
-			calendarWeekNumbering: this.getCalendarWeekNumbering()
-		});
+		var oHeader = new PlanningCalendarHeader(this.getId() + "-Header", {});
+		!this.isPropertyInitial("calendarWeekNumbering") && oHeader.setCalendarWeekNumbering(this._getCalendarWeekNumbering());
 
 		oHeader._getRelativeInfo = this._getRelativeInfo.bind(this);
 
@@ -1198,7 +1255,7 @@ sap.ui.define([
 			const oRowId = oRowListItem.getTimeline().getAssociation("row"),
 				oRow = Element.getElementById(oRowId),
 				sRowDesctiption = oRow.getRowHeaderDescription() || this._oRB.getText("PLANNING_CALENDAR_ROW_HEADER_DESCRIPTION");
-			oRowListItem.getDomRef().querySelector(".sapMPlanCalRowHead").setAttribute("aria-description", sRowDesctiption);
+			oRowListItem.getDomRef().querySelector(".sapMPlanCalRowHead")?.setAttribute("aria-description", sRowDesctiption);
 		}, this);
 	};
 
@@ -1911,14 +1968,17 @@ sap.ui.define([
 	};
 
 	PlanningCalendar.prototype._setCalendarWeekNumbering = function() {
-		var sCalendarWeekNumbering = this.getCalendarWeekNumbering(),
+		var sCalendarWeekNumbering = this._getCalendarWeekNumbering(),
 			oHeader = this._getHeader(),
 			oCalendarPicker = oHeader._oPopup && oHeader._oPopup.getContent()[0],
 			key;
 
 		this._updateWeekConfiguration();
-		oHeader.setCalendarWeekNumbering(sCalendarWeekNumbering);
-		oCalendarPicker && oCalendarPicker.setCalendarWeekNumbering(sCalendarWeekNumbering);
+		if (sCalendarWeekNumbering) {
+			oHeader.setCalendarWeekNumbering(sCalendarWeekNumbering);
+			oCalendarPicker && oCalendarPicker.setCalendarWeekNumbering(sCalendarWeekNumbering);
+		}
+
 		for (key in INTERVAL_METADATA) {
 			this[INTERVAL_METADATA[key].sInstanceName] && this[INTERVAL_METADATA[key].sInstanceName].setCalendarWeekNumbering(sCalendarWeekNumbering);
 		}
@@ -2039,7 +2099,7 @@ sap.ui.define([
 							showDayNamesLine: this.getShowDayNamesLine(),
 							legend: this.getLegend(),
 							showWeekNumbers: this.getShowWeekNumbers(),
-							calendarWeekNumbering: this.getCalendarWeekNumbering()
+							calendarWeekNumbering: this._getCalendarWeekNumbering()
 						});
 
 						oInterval.isRelative = this.isRelative.bind(this);
@@ -2103,7 +2163,7 @@ sap.ui.define([
 							viewKey: sKey,
 							intervalType: sIntervalType,
 							showWeekNumbers: this.getShowWeekNumbers(),
-							calendarWeekNumbering: this.getCalendarWeekNumbering()
+							calendarWeekNumbering: this._getCalendarWeekNumbering()
 						});
 					} else {
 						this._oCalendarWeeks.setInterval(iIntervals);
@@ -2156,7 +2216,7 @@ sap.ui.define([
 							viewKey: CalendarIntervalType.Month,
 							intervalType: CalendarIntervalType.Month,
 							showWeekNumbers: this.getShowWeekNumbers(),
-							calendarWeekNumbering: this.getCalendarWeekNumbering()
+							calendarWeekNumbering: this._getCalendarWeekNumbering()
 						});
 					} else {
 						this._oCalendarWeeks.setInterval(iIntervals);
@@ -2314,7 +2374,7 @@ sap.ui.define([
 
 	PlanningCalendar.prototype._getWeekConfigurationValues = function() {
 		var sLocale = new Locale(Formatting.getLanguageTag()).toString(),
-			sCalendarWeekNumbering = this.getCalendarWeekNumbering(),
+			sCalendarWeekNumbering = this._getCalendarWeekNumbering(),
 			iFirstDayOfWeek = this.getFirstDayOfWeek(),
 			oWeekConfiguration = CalendarDateUtils.getWeekConfigurationValues(sCalendarWeekNumbering, new Locale(sLocale));
 
@@ -3423,6 +3483,9 @@ sap.ui.define([
 			return;
 		}
 
+		// Update view switch label visibility in case overflow state changed due to resizing
+		this._getHeader()._updateViewSwitchLabelFor();
+
 		// guard against resize loops
 		// 1870423752
 		if (Math.abs(this.iWidth - oEvent.size.width) < 15) {
@@ -3433,9 +3496,6 @@ sap.ui.define([
 		this._applyContextualSettings({
 			contextualWidth: this.iWidth
 		});
-
-		// Update view switch label visibility in case overflow state changed due to resizing
-		this._getHeader()._updateViewSwitchLabelFor();
 
 		var aRows = this.getRows();
 		var oRow;
@@ -5354,6 +5414,14 @@ sap.ui.define([
 		oDate.setDate(oDate.getDate() + iIndex * this._getView(this.getViewKey()).getIntervalSize());
 
 		return oDate;
+	};
+
+	PlanningCalendar.prototype._getCalendarWeekNumbering = function () {
+		if (this.isPropertyInitial("calendarWeekNumbering")) {
+			return;
+		}
+
+		return this.getCalendarWeekNumbering();
 	};
 
 	PlanningCalendar.prototype._getRelativeInfo = function() {

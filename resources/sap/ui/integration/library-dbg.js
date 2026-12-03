@@ -24,14 +24,14 @@ sap.ui.define([
 	 * @namespace
 	 * @alias sap.ui.integration
 	 * @author SAP SE
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 * @since 1.62
 	 * @public
 	 */
 	var thisLib = Library.init({
 		apiVersion: 2,
 		name: "sap.ui.integration",
-		version: "1.152.0",
+		version: "1.154.0",
 		dependencies: [
 			"sap.ui.core",
 			"sap.f",

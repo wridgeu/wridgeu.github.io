@@ -164,14 +164,19 @@ sap.ui.define([
 	 * locale settings. For more information, see the respective documentation in the
 	 * API Reference.
 	 *
+	 * <b>Note:</b> Unlike <code>DatePicker</code>, relative date input (for example,
+	 * <code>today</code>, <code>next week</code>) is not supported in
+	 * <code>DateRangeSelection</code>. Both dates in the range must be entered
+	 * as explicit formatted values.
+	 *
 	 * <h3>Responsive behavior</h3>
 	 *
 	 * The <code>DateRangeSelection</code> is fully responsive. It is smaller in
 	 * compact mode and provides a touch-friendly size in cozy mode.
 	 *
 	 * @extends sap.m.DatePicker
-	 * @version 1.152.0
-	 * @version 1.152.0
+	 * @version 1.154.0
+	 * @version 1.154.0
 	 *
 	 * @constructor
 	 * @public
@@ -1488,7 +1493,7 @@ sap.ui.define([
 	 */
 
 	// ============================================================
-	// High-zoom (≤320px) overrides for range mode
+	// High-zoom (≤300px) overrides for range mode
 	// ============================================================
 
 	/**

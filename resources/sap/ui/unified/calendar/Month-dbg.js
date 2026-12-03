@@ -78,7 +78,7 @@ sap.ui.define([
 	 * If used inside the calendar the properties and aggregation are directly taken from the parent
 	 * (To not duplicate and sync DateRanges and so on...)
 	 * @extends sap.ui.core.Control
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @constructor
 	 * @public
@@ -2237,12 +2237,7 @@ sap.ui.define([
 			this._sLastTargetId = oDomRef.id;
 			this._selectedWithMouse = true;
 		}
-
-		if (this._bFocusFromTouch) {
-			oDomRef.classList.add("sapUiCalItemFocusFromTouch");
-		} else {
-			oDomRef.classList.remove("sapUiCalItemFocusFromTouch");
-		}
+		oDomRef.classList.toggle("sapUiCalItemFocusFromTouch", !!this._bFocusFromTouch);
 
 		if (bFireFocus) {
 			this.fireFocus({date: oFocusedDate.toLocalJSDate(), otherMonth: bOtherMonth});

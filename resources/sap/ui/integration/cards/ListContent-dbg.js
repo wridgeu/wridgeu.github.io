@@ -66,7 +66,7 @@ sap.ui.define([
 	 * @extends sap.ui.integration.cards.BaseListContent
 	 *
 	 * @author SAP SE
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @constructor
 	 * @private
@@ -217,6 +217,10 @@ sap.ui.define([
 					items: aResolvedItems
 				}
 			];
+		}
+
+		if (oConfiguration.maxItems) {
+			oStaticConfiguration.maxItems = BindingResolver.resolveValue(oConfiguration.maxItems, this);
 		}
 
 		return oStaticConfiguration;

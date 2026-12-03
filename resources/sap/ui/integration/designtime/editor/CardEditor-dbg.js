@@ -6,7 +6,6 @@
 
 sap.ui.define([
 	"sap/ui/core/Element",
-	"sap/ui/core/Lib",
 	"sap/ui/integration/editor/Editor",
 	"sap/ui/integration/editor/Constants",
 	"sap/ui/integration/widgets/Card",
@@ -17,12 +16,11 @@ sap.ui.define([
 	"sap/ui/integration/library",
 	"sap/ui/integration/designtime/editor/CardPreview",
 	"sap/base/util/extend",
-	"sap/ui/integration/util/Utils",
 	"sap/base/Log",
-	"sap/base/util/deepClone"
+	"sap/ui/integration/editor/EditorContext",
+	"sap/ui/integration/editor/EditorTranslation"
 ], function(
 	Element,
-	Library,
 	Editor,
 	Constants,
 	Card,
@@ -33,9 +31,9 @@ sap.ui.define([
 	library,
 	CardPreview,
 	extend,
-	Utils,
 	Log,
-	deepClone
+	EditorContext,
+	EditorTranslation
 ) {
 	"use strict";
 
@@ -53,7 +51,7 @@ sap.ui.define([
 	 * @extends sap.ui.integration.editor.Editor
 	 *
 	 * @author SAP SE
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 * @constructor
 	 * @see {@link topic:5b46b03f024542ba802d99d67bc1a3f4 Cards}
 	 * @since 1.83
@@ -316,10 +314,10 @@ sap.ui.define([
 		this.fireManifestReady();
 		this._initResourceBundlesForMultiTranslation();
 		if (this.getMode() === Constants.EDITOR_MODE.TRANSLATION) {
-			await this._loadSpecialTranslations();
+			await EditorTranslation.loadSpecialTranslations(this);
 		}
 		//add a context model
-		this._createContextModel();
+		EditorContext.createContextModel(this, CONTEXT_ENTRIES, "card.internal");
 		if (this._oManifest && this._oManifest.getResourceBundle()) {
 			var oResourceBundle = this._oManifest.getResourceBundle();
 			var oResourceModel = new ResourceModel({
@@ -385,19 +383,7 @@ sap.ui.define([
 		}.bind(this));
 	};
 
-	CardEditor.prototype._mergeContextData = function (oContextData) {
-		var oData = {};
-		//empty entry
-		oData["empty"] = CONTEXT_ENTRIES.empty;
-		//custom entries
-		for (var n in oContextData) {
-			oData[n] = oContextData[n];
-		}
-		//editor internal
-		oData["card.internal"] = CONTEXT_ENTRIES["card.internal"];
-		return oData;
-	};
-
+	// TODO: Check if this can reuse EditorContext.initContextEntries
 	//init context entries
 	CardEditor.initContextEntries = function() {
 		return {

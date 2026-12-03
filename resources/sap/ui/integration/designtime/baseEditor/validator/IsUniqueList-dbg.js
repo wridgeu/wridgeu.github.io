@@ -15,7 +15,7 @@ sap.ui.define([
 	 *
 	 * @namespace sap.ui.integration.designtime.baseEditor.validator.IsUniqueList
 	 * @author SAP SE
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @static
 	 * @since 1.81

@@ -7,42 +7,25 @@
 // Provides class sap.ui.core.tooltip.TooltipEventTrigger.
 sap.ui.define([
 	"sap/ui/Device",
-	"sap/ui/base/Object"
+	"sap/ui/base/Object",
+	"sap/ui/core/tooltip/TooltipFocusGuard"
 ],
 	function(
 		Device,
-		BaseObject
+		BaseObject,
+		TooltipFocusGuard
 	) {
 		"use strict";
 
 		// Long-press threshold in ms for touch devices.
 		const LONG_PRESS_MS = 500;
 
-		// If the focus is the first page focus after page load. Sticky flag, once set to false it is not reset.
-		let bInitialFocus = true;
-
-		// Live instance count; the shared listener is attached only while > 0.
-		let iInstancesCount = 0;
-
-		function onDocumentKeyDown() {
-			bInitialFocus = false;
-			detachInitialFocusListener();
-		}
-
-		function attachInitialFocusListener() {
-			// Only relevant while still waiting for the first navigation.
-			if (bInitialFocus) {
-				document.addEventListener("keydown", onDocumentKeyDown, true);
-			}
-		}
-
-		function detachInitialFocusListener() {
-			document.removeEventListener("keydown", onDocumentKeyDown, true);
-		}
-
-		function hasTextSelection() {
+		// Only reports a selection anchored inside oContainer, so a selection on an
+		// unrelated element does not suppress this element's tooltip.
+		function hasTextSelection(oContainer) {
 			const oSel = window.getSelection && window.getSelection();
-			return !!(oSel && oSel.toString().length > 0);
+			return !!(oSel && oSel.toString().length > 0 &&
+				oContainer && oSel.anchorNode && oContainer.contains(oSel.anchorNode));
 		}
 
 		/**
@@ -50,8 +33,9 @@ sap.ui.define([
 		 *
 		 * @param {object} oConfig Configuration for the trigger.
 		 * @param {sap.ui.core.Element} oConfig.host The control the gesture delegate is registered on.
-		 * @param {function():HTMLElement} oConfig.domRefProvider Returns the target sub-element this trigger reacts to. May return <code>null</code> before the first render.
-		 * @param {function(boolean)} oConfig.onOpen Opens the tooltip. Called with <code>true</code> for deferred gestures (hover, keyboard focus), no argument for instant ones (long-press).
+		 * @param {function():HTMLElement} oConfig.domRefProvider Returns the DOM element for hover events (mouseenter/mouseleave) and tooltip positioning. May return <code>null</code> before the first render.
+		 * @param {function():HTMLElement} [oConfig.focusDomRefProvider] Returns the DOM element for focus events (focusin/focusout). Defaults to <code>domRefProvider</code>. May return <code>null</code> before the first render.
+		 * @param {function(boolean)} oConfig.onOpen Opens the tooltip. Called with <code>true</code> for deferred gestures (hover, keyboard focus), no argument for instant ones (long-press). Second argument is the trigger source: "hover", "focus", or "touch".
 		 * @param {function(boolean)} oConfig.onClose Closes the tooltip. Called with <code>true</code> for deferred gestures (mouseleave, focusout), no argument for instant ones (left mousedown, Escape).
 		 * @param {function():boolean} oConfig.isPendingOrOpen Whether a tooltip is pending or open; the Escape handler consumes the key only then.
 		 * @param {function():boolean} [oConfig.hasText] Predicate telling whether the host currently has tooltip text. Used to gate the touch-device suppressions (text-selection class, native context menu), so they only kick in for a control that actually has a tooltip. When omitted, the suppressions are not applied.
@@ -68,7 +52,7 @@ sap.ui.define([
 		 * one per focus target — each showing its own tooltip.
 		 *
 		 * @author SAP SE
-		 * @version 1.152.0
+		 * @version 1.154.0
 		 *
 		 * @extends sap.ui.base.Object
 		 *
@@ -85,6 +69,7 @@ sap.ui.define([
 
 				this._oHost = oConfig.host;
 				this._fnDomRefProvider = oConfig.domRefProvider;
+				this._fnFocusDomRefProvider = oConfig.focusDomRefProvider || this._fnDomRefProvider;
 				this._fnOnOpen = oConfig.onOpen;
 				this._fnOnClose = oConfig.onClose;
 				this._fnIsPendingOrOpen = oConfig.isPendingOrOpen;
@@ -93,11 +78,10 @@ sap.ui.define([
 
 				this._iLongPressTimer = null;
 
-				// First instance arms the shared initial-focus listener.
-				if (iInstancesCount === 0) {
-					attachInitialFocusListener();
-				}
-				iInstancesCount++;
+				this._oFocusGuard = new TooltipFocusGuard({
+					isPendingOrOpen: () => this._fnIsPendingOrOpen && this._fnIsPendingOrOpen(),
+					onClose: () => this._fnOnClose && this._fnOnClose()
+				});
 
 				this._oDelegate = this._buildDelegate();
 				if (this._oHost) {
@@ -160,16 +144,14 @@ sap.ui.define([
 			this._oDelegate = null;
 			this._oHost = null;
 			this._fnDomRefProvider = null;
+			this._fnFocusDomRefProvider = null;
 			this._fnOnOpen = null;
 			this._fnOnClose = null;
 			this._fnIsPendingOrOpen = null;
 			this._fnHasText = null;
 
-			iInstancesCount--;
-			// Last instance gone: drop the shared document listener.
-			if (iInstancesCount === 0) {
-				detachInitialFocusListener();
-			}
+			this._oFocusGuard.destroy();
+			this._oFocusGuard = null;
 
 			BaseObject.prototype.destroy.apply(this, arguments);
 		};
@@ -187,10 +169,13 @@ sap.ui.define([
 				oDelegate.onmousedown = this._onMouseDown;
 				oDelegate.onmouseover = this._onMouseOver;
 				oDelegate.onmouseout  = this._onMouseOut;
-				oDelegate.onfocusin   = this._onFocusIn;
-				oDelegate.onfocusout  = this._onFocusOut;
-				oDelegate.onsapescape = this._onSapEscape;
 			}
+
+			oDelegate.onfocusin   = this._onFocusIn;
+			oDelegate.onfocusout  = this._onFocusOut;
+			oDelegate.onsapescape = this._onSapEscape;
+			oDelegate.onsapenter  = this._onKeyboardActivation;
+			oDelegate.onsapspace  = this._onKeyboardActivation;
 
 			// Touch-only (phone or tablet, not combi).
 			if ((Device.system.phone || Device.system.tablet) && !Device.system.combi) {
@@ -219,7 +204,7 @@ sap.ui.define([
 		};
 
 		/**
-		 * Adds the touch-suppression class on the current target.
+		 * Adds the touch-suppression class on the current hover target.
 		 * @private
 		 */
 		TooltipEventTrigger.prototype._startSuppressSelection = function() {
@@ -230,7 +215,7 @@ sap.ui.define([
 		};
 
 		/**
-		 * Removes the touch-suppression class from the current target.
+		 * Removes the touch-suppression class from the current hover target.
 		 * @private
 		 */
 		TooltipEventTrigger.prototype._stopSuppressSelection = function() {
@@ -241,24 +226,35 @@ sap.ui.define([
 		};
 
 		/**
-		 * Whether the gesture landed inside this trigger's target.
+		 * Whether the gesture landed inside the hover target.
 		 * @private
 		 * @param {jQuery.Event} oEvent
 		 * @returns {boolean}
 		 */
-		TooltipEventTrigger.prototype._isForMyTarget = function(oEvent) {
+		TooltipEventTrigger.prototype._isForHoverTarget = function(oEvent) {
 			const oTarget = this._fnDomRefProvider && this._fnDomRefProvider();
 			return !!(oTarget && oEvent.target && oTarget.contains(oEvent.target));
 		};
 
 		/**
-		 * Whether the move stayed inside the target (an inner move, not a real
+		 * Whether the gesture landed inside the focus target.
+		 * @private
+		 * @param {jQuery.Event} oEvent
+		 * @returns {boolean}
+		 */
+		TooltipEventTrigger.prototype._isForFocusTarget = function(oEvent) {
+			const oTarget = this._fnFocusDomRefProvider && this._fnFocusDomRefProvider();
+			return !!(oTarget && oEvent.target && oTarget.contains(oEvent.target));
+		};
+
+		/**
+		 * Whether the move stayed inside the hover target (an inner move, not a real
 		 * enter/leave).
 		 * @private
 		 * @param {jQuery.Event} oEvent
 		 * @returns {boolean}
 		 */
-		TooltipEventTrigger.prototype._isMoveWithinTarget = function(oEvent) {
+		TooltipEventTrigger.prototype._isMoveWithinHoverTarget = function(oEvent) {
 			const oTarget = this._fnDomRefProvider && this._fnDomRefProvider();
 			const oRelated = oEvent.relatedTarget;
 			return !!(oTarget && oRelated && oTarget.contains(oRelated));
@@ -270,13 +266,15 @@ sap.ui.define([
 		 * @private
 		 */
 		TooltipEventTrigger.prototype._onMouseDown = function(oEvent) {
-			if (!this._isForMyTarget(oEvent)) {
+			if (!this._isForHoverTarget(oEvent)) {
 				return;
 			}
+			// Fresh interaction.
+			this._oFocusGuard.noteFreshInteraction();
 			if (oEvent.button === 2) {
 				return;
 			}
-			if (hasTextSelection()) {
+			if (hasTextSelection(this._fnDomRefProvider && this._fnDomRefProvider())) {
 				return;
 			}
 			this._fnOnClose();
@@ -286,27 +284,29 @@ sap.ui.define([
 		 * @private
 		 */
 		TooltipEventTrigger.prototype._onMouseOver = function(oEvent) {
-			if (!this._isForMyTarget(oEvent)) {
+			if (!this._isForHoverTarget(oEvent)) {
 				return;
 			}
-			if (this._isMoveWithinTarget(oEvent)) {
+			if (this._isMoveWithinHoverTarget(oEvent)) {
 				return;
 			}
-			// A live selection means a likely right-click / drag-select; opening would clear it.
-			if (hasTextSelection()) {
+			// Fresh interaction.
+			this._oFocusGuard.noteFreshInteraction();
+			// A live selection here means a likely drag-select; opening would clear it.
+			if (hasTextSelection(this._fnDomRefProvider && this._fnDomRefProvider())) {
 				return;
 			}
-			this._fnOnOpen(true);
+			this._fnOnOpen(true, "hover");
 		};
 
 		/**
 		 * @private
 		 */
 		TooltipEventTrigger.prototype._onMouseOut = function(oEvent) {
-			if (!this._isForMyTarget(oEvent)) {
+			if (!this._isForHoverTarget(oEvent)) {
 				return;
 			}
-			if (this._isMoveWithinTarget(oEvent)) {
+			if (this._isMoveWithinHoverTarget(oEvent)) {
 				return;
 			}
 			this._fnOnClose(true);
@@ -317,27 +317,28 @@ sap.ui.define([
 		 * @private
 		 */
 		TooltipEventTrigger.prototype._onFocusIn = function(oEvent) {
-			if (!this._isForMyTarget(oEvent)) {
+			if (!this._isForFocusTarget(oEvent)) {
 				return;
 			}
-			const oTarget = this._fnDomRefProvider();
+			const oTarget = this._fnFocusDomRefProvider();
 			if (!(oTarget && oTarget.matches && oTarget.matches(":focus-visible"))) {
 				return;
 			}
-			// Suppress the tooltip on the initial page-load focus.
-			if (bInitialFocus) {
+			if (this._oFocusGuard.shouldSuppressFocusOpen(oTarget)) {
 				return;
 			}
-			this._fnOnOpen(true);
+			this._fnOnOpen(true, "focus");
 		};
 
 		/**
 		 * @private
 		 */
 		TooltipEventTrigger.prototype._onFocusOut = function(oEvent) {
-			if (!this._isForMyTarget(oEvent)) {
+			if (!this._isForFocusTarget(oEvent)) {
 				return;
 			}
+			// Fresh interaction.
+			this._oFocusGuard.noteFreshInteraction();
 			this._fnOnClose(true);
 		};
 
@@ -354,10 +355,23 @@ sap.ui.define([
 		};
 
 		/**
+		 * Keyboard activation (Enter/Space) closes the tooltip immediately,
+		 * mirroring the left-mousedown close. The key is left to propagate so
+		 * the host still performs its activation.
+		 * @private
+		 */
+		TooltipEventTrigger.prototype._onKeyboardActivation = function(oEvent) {
+			if (!this._isForFocusTarget(oEvent)) {
+				return;
+			}
+			this._fnOnClose();
+		};
+
+		/**
 		 * @private
 		 */
 		TooltipEventTrigger.prototype._onContextMenu = function(oEvent) {
-			if (!this._isForMyTarget(oEvent)) {
+			if (!this._isForHoverTarget(oEvent)) {
 				return;
 			}
 			if (this._bEnableForTouchDevices && this._hasText()) {
@@ -369,7 +383,7 @@ sap.ui.define([
 		 * @private
 		 */
 		TooltipEventTrigger.prototype._onTouchStart = function(oEvent) {
-			if (!this._isForMyTarget(oEvent)) {
+			if (!this._isForHoverTarget(oEvent)) {
 				return;
 			}
 			// @todo make the option for late desision for a tooltip to be well documented in the official contract. Better move to isEnabled or beforeOpen which is publicly documented, rather than to rely on late hasText check
@@ -381,7 +395,7 @@ sap.ui.define([
 			this._clearLongPressTimer();
 			this._iLongPressTimer = setTimeout(() => {
 				this._iLongPressTimer = null;
-				this._fnOnOpen();
+				this._fnOnOpen(false, "touch");
 			}, LONG_PRESS_MS);
 		};
 
@@ -425,17 +439,6 @@ sap.ui.define([
 		 */
 		TooltipEventTrigger.prototype._onAfterRendering = function() {
 			this._syncTouchSuppression();
-		};
-
-		/**
-		 * Resets the sticky initial-focus state. Test-only.
-		 * @private
-		 * @ui5-restricted sap.ui.core
-		 */
-		TooltipEventTrigger._resetInitialFocusForTesting = function() {
-			detachInitialFocusListener();
-			bInitialFocus = true;
-			iInstancesCount = 0;
 		};
 
 		return TooltipEventTrigger;

@@ -13,8 +13,7 @@
 	background-position: 0;
 	background: var(--sapTile_Background);
 	border: 1px solid var(--sapTile_BorderColor);
-	box-shadow: @sapUiShadowLevel0;
-	overflow: hidden;
+	box-shadow: var(--sapContent_Shadow0);
 	vertical-align: top;
 
 		& .sapMNCValue {
@@ -26,13 +25,26 @@
 		}
 	}
 
+.sapMGTContentWrapper {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	border-radius: var(--sapTile_BorderCornerRadius);
+	box-sizing: border-box;
+}
+
+.sapMAT .sapMGTContentWrapper {
+	overflow: visible;
+}
+
 .sapMGTCriticalBorder {
 	height: 100%;
 	width: 0.25rem;
 	position: absolute;
 	left: -1px;
 	top: -1px;
-	border-radius: 0.25rem 0 0 0.25rem;
+	border-radius: var(--sapTile_BorderCornerRadius) 0 0 var(--sapTile_BorderCornerRadius);
 	border: 1px solid;
 }
 
@@ -281,17 +293,6 @@
 	}
 }
 
-@keyframes placeHolderShimmer {
-
-	0% {
-		background-position: -468px 0;
-	}
-
-	100% {
-		background-position: 468px 0;
-	}
-}
-
 .sapMGTBackgroundImage {
 	background-clip: padding-box;
 	background-color: inherit;
@@ -431,11 +432,12 @@
 	}
 
 	.sapMGTTInfo {
-		padding: 0.125rem 1rem 0.125rem 0.25rem;
+		margin-right: 0.50rem;
+		padding: 0.188rem 0.25rem 0.188rem 0.25rem;
 		text-transform: uppercase;
 		margin-bottom: 0.5rem;
-		border-radius: 0.125rem 0 0 0.125rem;
-		background-color: var(--sapInfobar_NonInteractive_Background);
+		border-radius: var(--sapButton_BorderCornerRadius);
+		background-color: var(--sapIndicationColor_10b_Background);
 		width: fit-content;
 
 		.sapMText{
@@ -446,10 +448,15 @@
 		.sapMGTSystemInfoText{
 			display: flex;
 			justify-content: flex-end;
+			font-weight: bold;
 
 			.sapMText {
-				color: var(--sapTile_TitleTextColor);
+				color: var(--sapTile_TextColor);
+				text-shadow: var(--sapContent_TextShadow);
 				padding-left: 0.15rem;
+				font-weight: normal;
+				padding-bottom: 0.125rem;
+				max-width: 20ch;
 			}
 		}
 
@@ -462,7 +469,11 @@
 			justify-content: flex-end;
 
 			.sapMText {
-				color: var(--sapTile_TextColor);
+				color: var(--sapIndicationColor_10b_TextColor);
+				text-shadow: var(--sapContent_TextShadow);
+				text-transform: uppercase;
+				font-weight: bold;
+				max-width: 20ch;
 			}
 		}
 	}
@@ -471,8 +482,7 @@
 .OneByOne.tileWithAppInfo {
 
 	.sapMGTTInfo {
-		margin-bottom: 0.4rem;
-		max-width: 7rem;
+		margin-bottom: 0.25rem;
 	}
 
 	.sapMGTContent.appInfoWithFooter {
@@ -579,7 +589,8 @@
 
 			.sapMGTTInfo {
 				margin-bottom: 0.5rem;
-				padding-right: 0.5rem;
+				padding-right: 0rem;
+    			margin-right: 0.25rem;
 			}
 		}
 	}
@@ -645,49 +656,135 @@
 
 .TwoByHalf.tileWithAppInfo {
 
-	.sapMGTWrapper {
-		height: inherit;
-		display: flex;
-		justify-content: space-between;
-		gap: 0.25rem;
+	/* Normal Mode TwoByHalf: chip rendered inside sapMGTContent */
+	&:not(.sapMGTIconMode) {
 
-		.sapMGTWrapperCnt {
+		.sapMGTContent {
+			display: flex !important;
+			flex-direction: row;
+			justify-content: space-between;
 
-			.sapMGTHdrContent {
-				max-width: 13.5rem;
-				padding-right: 0;
+			.sapMTileCnt {
+				flex: 1;
+				min-height: 0;
+			}
+		}
+	}
+
+	/* IconMode TwoByHalf: chip rendered via wrapper (column layout) */
+	&.sapMGTIconMode {
+
+		.sapMGTWrapper {
+			height: 100%;
+			display: flex;
+			flex-direction: column;
+
+			.sapMGTWrapperCnt {
+				flex: 1;
+				min-height: 0;
+				overflow: hidden;
+				align-content: end;
 			}
 
-			.sapMGTContent {
+			.sapMGTWrapperCnt {
 
-				.sapMTileCnt {
-
-					.sapMTileCntContent {
-						padding-right: 0;
-					}
+				.sapMGTHdrContent {
+					padding-right: 0;
 				}
+			}
+		}
+
+		.sapMGTTInfoContainer {
+			/* Override global right-align — chip should be left-aligned for IconMode TwoByHalf */
+			justify-content: flex-start;
+			align-items: flex-start;
+		}
+
+		.sapMGTTInfoContainer:has(.sapMGTTInfo > *:only-child) {
+			justify-content: flex-start;
+		}
+
+		&:not(:has(.sapMGTSubHdrTxt)) {
+			.sapMGTTInfoContainer:has(.sapMGTTInfo > *:only-child) {
+				padding-left: 1rem;
 			}
 		}
 	}
 
 	.sapMGTTInfoContainer {
-		max-width: 13.5rem;
 
 		.sapMGTTInfo {
 
 			.sapMGTAppShortcutText {
 
 				.sapMText {
-					max-width: 13ch;
+					max-width: 20ch;
 				}
 			}
 			.sapMGTSystemInfoText {
-
+				font-weight: bold;
 				.sapMText {
-					max-width: 13ch;
+					max-width: 20ch;
 					padding-left: 0.2rem;
 				}
 			}
+		}
+
+		.sapMGTTInfoInline {
+			display: flex;
+			flex-direction: row;
+			gap: 0.25rem;
+		}
+	}
+
+	&.sapMTileSmallPhone {
+		.sapMGTTInfoContainer .sapMGTTInfoInline {
+			.sapMGTAppShortcutText,
+			.sapMGTSystemInfoText {
+				flex: 1 1 0;
+				min-width: 0;
+			}
+		}
+	}
+}
+
+.TwoByHalf.sapMTileSmallPhone.tileWithAppInfo {
+	/* Normal Mode TwoByHalf: chip rendered inside sapMGTContent */
+	&:not(.sapMGTIconMode) {
+		.sapMGTSubHdrTxt {
+				margin-top: -5px;
+			}
+	}
+}
+
+.OneByHalf.tileWithAppInfo {
+	&:not(.sapMGTIconMode) {
+		.sapMGTContent {
+			display: flex !important;
+			flex-direction: column;
+			justify-content: space-between;
+
+			.sapMTileCnt {
+				flex: 1;
+				min-height: 0;
+				overflow: hidden;
+			}
+		}
+	}
+
+	.sapMGTTInfoContainer {
+		.sapMGTTInfo {
+			.sapMGTAppShortcutText {
+				.sapMText { max-width: 10ch; }
+			}
+			.sapMGTSystemInfoText {
+				.sapMText { max-width: 10ch; }
+			}
+		}
+		.sapMGTTInfoInline {
+			display: flex;
+			flex-direction: row;
+			gap: 0.25rem;
 		}
 	}
 }
@@ -779,6 +876,19 @@
 
 			.sapMTileCntContent > div:first-child {
 				height: 100%;
+			}
+		}
+	}
+}
+
+.OneByHalf.sapMTileSmallPhone.tileWithAppInfo {
+	.sapMGTContent {
+
+		.sapMGTTInfoContainer{
+
+			.sapMGTTInfo {
+				padding-right: 0rem;
+    			margin-right: 0.15rem;
 			}
 		}
 	}
@@ -886,7 +996,7 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	font-family: var(--sapFontFamily);
-	font-size: @sapMFontMediumSize;
+	font-size: var(--sapFontSize);
 	font-weight: normal;
 	color: var(--sapTile_TextColor);
 }
@@ -924,7 +1034,7 @@
 	min-height: 2.5rem;
 	font-size: 2.5rem;
 	font-family: var(--sapFontHeaderFamily);
-	font-weight: @sapUiFontHeaderWeight;
+	font-weight: normal;
 	color: var(--sapTile_IconColor);
 }
 
@@ -1209,11 +1319,25 @@
 
 /* LINE MODE LIST VIEW */
 
+.sapMGT.sapMGTScopeDisplay.sapMGTLineMode.sapMGTInfoRendered .sapMGTTInfoWrapper .sapMGTTInfo {
+	.sapMGTSystemInfoText {
+		color: var(--sapTile_TextColor);
+		text-shadow: var(--sapContent_TextShadow);
+		font-weight: normal;
+	}
+	.sapMGTAppShortcutText {
+		color: var(--sapTile_TextColor);
+		text-shadow: var(--sapContent_TextShadow);
+		font-weight: normal;
+	}
+
+}
+
 .sapMGTLineModeListContainer {
 	background-color: var(--sapGroup_ContentBackground);
 	border: var(--sapTile_BorderColor);
 	border-radius: 0.25rem;
-	box-shadow: @sapUiShadowLevel0;
+	box-shadow: var(--sapContent_Shadow0);
 }
 
 /* COZY */
@@ -1248,7 +1372,7 @@
 
 	.sapMGTLineMode .sapMGTHdrTxt {
 		position: relative;
-		font-size: @sapMFontMediumSize;
+		font-size: var(--sapFontSize);
 		display: inline-block;
 		white-space: nowrap;
 		text-overflow: ellipsis;
@@ -1263,7 +1387,7 @@
 
 	.sapMGTLineMode .sapMGTSubHdrTxt {
 		display: inline-block;
-		font-size: @sapMFontMediumSize;
+		font-size: var(--sapFontSize);
 		line-height: 1.375rem;
 		margin-top: 0;
 		max-width: 100%;
@@ -1447,7 +1571,7 @@
 	background-color: var(--sapTile_Background);
 	border: var(--sapTile_BorderColor);
 	border-radius: 0.25rem;
-	box-shadow: @sapUiShadowLevel0;
+	box-shadow: var(--sapContent_Shadow0);
 }
 
 /* COZY */
@@ -1475,7 +1599,7 @@
 		background-color: var(--sapTile_Background);
 		border: var(--sapTile_BorderColor);
 		border-radius: 0.25rem;
-		box-shadow: @sapUiShadowLevel0;
+		box-shadow: var(--sapContent_Shadow0);
 		position: relative;
 		padding: 0.5rem 0.5rem 0.5rem 0;
 		@line-height: 2.75rem;
@@ -1722,14 +1846,14 @@ html[data-sap-ui-browser*='ff'] {
 
 	html[data-sap-ui-browser*='ff'] {
 
-		&.sapMGT.sapMGTHeaderMode > .sapMGTHdrContent .sapMTextMaxLine {
+		&.sapMGT.sapMGTHeaderMode .sapMGTHdrContent .sapMTextMaxLine {
 			max-height: 5.9rem !important;
 		}
 	}
 
 	html[data-sap-ui-browser*='ff'] {
 
-		&.sapMGT:not(.sapMGTHeaderMode) > .sapMGTHdrContent .sapMTextMaxLine {
+		&.sapMGT:not(.sapMGTHeaderMode) .sapMGTHdrContent .sapMTextMaxLine {
 			max-height: 3.54rem !important;
 		}
 	}
@@ -2016,7 +2140,7 @@ html[data-sap-ui-browser*='ff'] {
 				.Medium {
 
 					.sapMTilePriorityCnt {
-						color: @sapWarningColor;
+						color: var(--sapCriticalElementColor);
 					}
 				}
 
@@ -2583,10 +2707,10 @@ html[data-sap-ui-browser*='ff'] {
 .sapMGT.sapMGTScopeDisplay.sapMGTLineMode.sapMGTInfoRendered {
 
 	.sapMGTTInfoWrapper {
-		padding: 0.5rem;
-		flex-grow: 1;
-		background-color: var(--sapInfobar_NonInteractive_Background);
-		border-radius: 0 0.25rem 0.25rem 0;
+		margin-right: 0.50rem;
+		padding: 0.188rem 0.25rem 0.188rem 0.25rem;
+		border-radius: var(--sapButton_BorderCornerRadius) !important;
+		background-color: var(--sapIndicationColor_10b_Background);
 
 		.sapMGTTInfo {
 			margin: 0;
@@ -2616,7 +2740,10 @@ html[data-sap-ui-browser*='ff'] {
 				padding-left: 0;
 
 				.sapMText {
-					color: var(--sapTile_TextColor);
+					color: var(--sapIndicationColor_10b_TextColor);
+					text-shadow: var(--sapContent_TextShadow);
+					text-transform: uppercase;
+					font-weight: bold;
 				}
 			}
 
@@ -2626,8 +2753,12 @@ html[data-sap-ui-browser*='ff'] {
 				display: inline-block;
 				word-break: break-word;
 
-				.sapMText{
-					color: var(--sapTile_TitleTextColor);
+				.sapMText {
+					color: var(--sapTile_TextColor);
+					text-shadow: var(--sapContent_TextShadow);
+					padding-left: 0.15rem;
+					font-weight: normal;
+					padding-bottom: 0.125rem;
 				}
 			}
 
@@ -2704,6 +2835,19 @@ html[data-sap-ui-browser*='ff'] {
 	}
 }
 
+.sapMGT.sapMGTTwoByHalf.tileWithAppInfo.sapMGTIconMode {
+	height: 5.313rem;
+}
+
+.TwoByHalf.tileWithAppInfo.sapMGTIconMode .sapMGTWrapper {
+	flex: 1;
+}
+
+.sapMGT.sapMGTTwoByHalf.tileWithAppInfo.sapMGTIconMode .sapMGTTInfoContainer {
+	padding-left: 1rem;
+	height: 2.5rem;
+}
+
 .sapMGT.sapMGTTwoByHalf {
 	display: flex;
 	border: none ;
@@ -2723,7 +2867,7 @@ html[data-sap-ui-browser*='ff'] {
 
 .sapMGT.sapMGTTwoByHalf.sapMGTIconMode > :last-child {
 	flex-shrink: 0;
-	margin-left: auto; // push last element to the right
+	margin-left: auto; /* push last element to the right */
 }
 
 .sapMGT.sapMGTTwoByHalf.sapMGTIconMode .sapMGTHdrContent {
@@ -2744,6 +2888,10 @@ html[data-sap-ui-browser*='ff'] {
 }
 
 .TwoByHalf.sapMGTIconMode {
+
+	.sapMGTWrapper {
+		min-width: 0;
+	}
 
 	.sapMGTHdrContent {
 		height: auto;

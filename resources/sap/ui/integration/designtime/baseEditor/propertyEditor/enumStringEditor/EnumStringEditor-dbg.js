@@ -45,7 +45,7 @@ sap.ui.define([
 	 * @alias sap.ui.integration.designtime.baseEditor.propertyEditor.enumStringEditor.EnumStringEditor
 	 * @author SAP SE
 	 * @since 1.70
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @private
 	 * @deprecated as of version 1.81. Use the {@link sap.ui.integration.designtime.baseEditor.propertyEditor.selectEditor.SelectEditor} instead

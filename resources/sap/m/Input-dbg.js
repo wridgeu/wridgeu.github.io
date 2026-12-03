@@ -86,6 +86,9 @@ function(
 	// shortcut for sap.m.InputTextFormatMode
 	var InputTextFormatMode = library.InputTextFormatMode;
 
+	// shortcut for sap.m.InputDescriptionAlign
+	var InputDescriptionAlign = library.InputDescriptionAlign;
+
 	// shortcut for sap.m.InputType
 	var InputType = library.InputType;
 
@@ -162,7 +165,7 @@ function(
 	 * @extends sap.m.InputBase
 	 * @implements sap.ui.core.IAccessKeySupport
 	 * @author SAP SE
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @constructor
 	 * @public
@@ -269,6 +272,20 @@ function(
 				 * The description is a text after the input field, e.g. units of measurement, currencies.
 				 */
 				description: { type: "string", group: "Misc", defaultValue: null },
+
+				/**
+				 * Defines the alignment of the <code>description</code> within the description wrapper container.
+				 *
+				 * This property only takes effect if the <code>description</code> property is set. When set to
+				 * <code>Start</code>, the description is displayed next to the input field. When set to
+				 * <code>End</code>, the description is aligned to the far end of the input wrapper container,
+				 * away from the input field.
+				 *
+				 * <b>Note:</b> The <code>descriptionAlign</code> property should be used mainly when the input is rendered in a
+				 * table cell.
+				 * @since 1.153
+				 */
+				descriptionAlign: { type: "sap.m.InputDescriptionAlign", group: "Appearance", defaultValue: InputDescriptionAlign.Start },
 
 				/**
 				 * This property only takes effect if the description property is set. It controls the distribution of space between the input field and the description text. The default value is 50% leaving the other 50% for the description.
@@ -405,6 +422,7 @@ function(
 				/**
 				 * The suggestionColumns and suggestionRows are for tabular input suggestions. This aggregation allows for binding the table cells.
 				 * The items of this aggregation are to be bound directly or to set in the suggest event method.
+				 * <b>Note:</b> Applications should only use <code>sap.m.Label</code> or <code>sap.m.Text</code> controls as rows content in order to preserve the intended functionality. Usage of other controls would require applications to use <code>setRowResultFunction</code> to provide a custom text extractor.
 				 * <b>Note:</b> If <code>suggestionItems</code> & <code>suggestionRows</code> are set in parallel, the last aggeragtion to come would overwrite the previous ones.
 				 * @since 1.21.1
 				 */
@@ -637,7 +655,7 @@ function(
 
 		// indicates whether input's popover has finished opening
 		// we asume that after open its content has been rendered => we don't have the power user scenario
-		this._bAfterOpenFinisihed = false;
+		this._setAfterOpenFinished(false);
 
 		AccessKeysEnablement.registerControl(this);
 	};
@@ -1379,6 +1397,7 @@ function(
 	 * If no custom filter is set or default filtering is forced, this function will apply the default filter to the column item.
 	 *
 	 * @private
+	 * @ui5-restricted
 	 * @param {boolean} bForceDefaultFiltering Whether or not to apply the default filter even if custom one is set
 	 *
 	 * @returns {function} The row filtering function(s) to execute on the selected row item.
@@ -1568,7 +1587,7 @@ function(
 			return;
 		}
 
-		if (this.getShowSuggestion() && this._bAfterOpenFinisihed) {
+		if (this.getShowSuggestion() && this._isAfterOpenFinished()) {
 			// Ensure that the selected item is going to be updated after
 			// the closing of the popup when there is a proposed item due
 			// to the typeahead, but no direct navigation is performed
@@ -1996,14 +2015,22 @@ function(
 	 *
 	 * Adds the aria-describedby text with the number of available suggestions.
 	 *
-	 * @param {int} iNumItems
+	 * @param {int} iNumItems Number of visible suggestion items
+	 * @param {object} oFilterResults Optional filter results containing groups information
 	 * @private
 	 * @ui5-restricted sap.ui.mdc
 	 */
-	Input.prototype._applySuggestionAcc = function(iNumItems) {
+	Input.prototype._applySuggestionAcc = function(iNumItems, oFilterResults) {
 		var sAriaText = "",
 			oRb = this._oRb,
-			bIpadSafari = Device.system.tablet && Device.os.macintosh && Device.browser.safari;
+			bIpadSafari = Device.system.tablet && Device.os.macintosh && Device.browser.safari,
+			iVisibleGroupCount = 0;
+
+		if (oFilterResults && oFilterResults.groups && oFilterResults.groups.length > 0) {
+			iVisibleGroupCount = oFilterResults.groups.filter(function (oGroup) {
+				return oGroup.visible;
+			}).length;
+		}
 
 		// timeout should not be used on Ipad Safari due to rendering issues
 		const iTimeoutDuration = bIpadSafari ? 0 : 100;
@@ -2016,9 +2043,21 @@ function(
 		setTimeout(function () {
 			// add items to list
 			if (iNumItems === 1) {
-				sAriaText = oRb.getText("INPUT_SUGGESTIONS_ONE_HIT");
+				if (iVisibleGroupCount === 1) {
+					sAriaText = oRb.getText("INPUT_SUGGESTIONS_ONE_HIT_WITH_GROUP");
+				} else if (iVisibleGroupCount > 1) {
+					sAriaText = oRb.getText("INPUT_SUGGESTIONS_ONE_HIT_WITH_GROUPS", [iVisibleGroupCount]);
+				} else {
+					sAriaText = oRb.getText("INPUT_SUGGESTIONS_ONE_HIT");
+				}
 			} else if (iNumItems > 1) {
-				sAriaText = oRb.getText("INPUT_SUGGESTIONS_MORE_HITS", [iNumItems]);
+				if (iVisibleGroupCount === 1) {
+					sAriaText = oRb.getText("INPUT_SUGGESTIONS_MORE_HITS_WITH_GROUP", [iNumItems]);
+				} else if (iVisibleGroupCount > 1) {
+					sAriaText = oRb.getText("INPUT_SUGGESTIONS_MORE_HITS_WITH_GROUPS", [iNumItems, iVisibleGroupCount]);
+				} else {
+					sAriaText = oRb.getText("INPUT_SUGGESTIONS_MORE_HITS", [iNumItems]);
+				}
 			} else {
 				sAriaText = oRb.getText("INPUT_SUGGESTIONS_NO_HIT");
 			}
@@ -2078,7 +2117,7 @@ function(
 			this._hideSuggestionPopup();
 		}
 
-		this._applySuggestionAcc(iSuggestionsLength);
+		this._applySuggestionAcc(iSuggestionsLength, oFilterResults);
 	};
 
 	/**
@@ -2492,6 +2531,7 @@ function(
 	 * Check for tabular suggestions in the input.
 	 *
 	 * @private
+	 * @ui5-restricted
 	 * @returns {boolean} Determines if the Input has tabular suggestions.
 	 */
 	Input.prototype._hasTabularSuggestions = function() {
@@ -2502,6 +2542,7 @@ function(
 	 * Gets suggestion table with lazy loading.
 	 *
 	 * @private
+	 * @ui5-restricted
 	 * @returns {sap.m.Table|null} Suggestion table or <code>null</code> in case the control is currently being destroyed.
 	 */
 	Input.prototype._getSuggestionsTable = function () {
@@ -3034,6 +3075,7 @@ function(
 	 *
 	 * @returns {sap.m.SuggestionsPopover} A suggestion popover instance.
 	 * @private
+	 * @ui5-restricted
 	 */
 	Input.prototype._getSuggestionsPopover = function () {
 		return this._oSuggPopover;
@@ -3217,7 +3259,7 @@ function(
 						return;
 					}
 
-					this._bAfterOpenFinisihed = false;
+					this._setAfterOpenFinished(false);
 
 					// only destroy items in simple suggestion mode
 					if (oList instanceof Table) {
@@ -3238,7 +3280,7 @@ function(
 
 					oSuggPopover.resizePopup(this);
 					this._registerPopupResize();
-					this._bAfterOpenFinisihed = false;
+					this._setAfterOpenFinished(false);
 				}, this);
 
 			oPopover.addEventDelegate({
@@ -3246,7 +3288,7 @@ function(
 					var iInputWidth = this.getDomRef().getBoundingClientRect().width;
 					var sPopoverMaxWidth = getComputedStyle(this.getDomRef()).getPropertyValue("--sPopoverMaxWidth");
 
-					this._bAfterOpenFinisihed = true;
+					this._setAfterOpenFinished(true);
 
 					if (this.getMaxSuggestionWidth()) {
 						return;
@@ -3334,7 +3376,7 @@ function(
 			this._hideSuggestionPopup();
 		}
 
-		this._applySuggestionAcc(iSuggestionsLength);
+		this._applySuggestionAcc(iSuggestionsLength, oFilterResults);
 
 		this.setFilterFunction(fnFilterStore); // Restore filtering function
 	};
@@ -3608,6 +3650,33 @@ function(
 	};
 
 	/**
+	 * Indicates whether the input's suggestion popover has finished opening
+	 * and its content has been rendered.
+	 *
+	 * @private
+	 * @ui5-restricted
+	 * @since 1.153
+	 * @returns {boolean} <code>true</code> if the suggestion popover has finished opening.
+	 */
+	Input.prototype._isAfterOpenFinished = function () {
+		return this._bAfterOpenFinished;
+	};
+
+	/**
+	 * Sets whether the input's suggestion popover has finished opening.
+	 *
+	 * @private
+	 * @ui5-restricted
+	 * @since 1.153
+	 * @param {boolean} bFinished The new value for the flag.
+	 * @returns {this} <code>this</code> to allow method chaining.
+	 */
+	Input.prototype._setAfterOpenFinished = function (bFinished) {
+		this._bAfterOpenFinished = bFinished;
+		return this;
+	};
+
+	/**
 	 * Setter for the separateSuggestions property representing whether to display separators in tabular suggestions.
 	 *
 	 * @private
@@ -3631,6 +3700,7 @@ function(
 	 * Setter for the _sProposedItemText property, representing the text extracted from the proposed item/row.
 	 *
 	 * @private
+	 * @ui5-restricted
 	 * @param {string} sProposedText The new proposed text, extracted from the item/row.
 	 * @returns {this} <code>this</code> to allow method chaining.
 	 */
@@ -3643,6 +3713,7 @@ function(
 	 * Getter for the _sProposedItemText property representing the text extracted from the proposed item/row.
 	 *
 	 * @private
+	 * @ui5-restricted
 	 * @returns {string} The text extracted from the proposed item/row.
 	 */
 	Input.prototype._getProposedItemText = function () {

@@ -10,7 +10,7 @@ sap.ui.define([], function () {
 	 * Utility class for handling RadioButton and RadioButtonGroup operations in forms.
 	 *
 	 * @author SAP SE
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @private
 	 * @alias sap.ui.integration.util.RadioButtonHelper

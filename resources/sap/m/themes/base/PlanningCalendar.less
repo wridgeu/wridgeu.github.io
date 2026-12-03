@@ -11,7 +11,7 @@
 	padding: 0;
 }
 
-.sapMPlanCal > .sapMList .sapMListInfoTBar.sapMTB-Transparent-CTX.sapMTB >:first-child {
+.sapMPlanCal > .sapMList .sapMListInfoTBar.sapMTB-Transparent-CTX.sapMTB > :first-child {
 	margin-left: 0;
 }
 
@@ -152,7 +152,7 @@
 	padding-bottom: 0;
 }
 
-.sapMPlanCal > .sapMList .sapMListInfoTBar > .sapUiCalRow > .sapUiCalContent >.sapUiCalContentOver {
+.sapMPlanCal > .sapMList .sapMListInfoTBar > .sapUiCalRow > .sapUiCalContent > .sapUiCalContentOver {
 	bottom: 0;
 }
 
@@ -171,7 +171,7 @@
 	display: block;
 }
 
-.sapMPlanCal > .sapMList > table > tbody > tr > td > .sapMListTblSubCnt > .sapMListTblSubCntRow >.sapMListTblSubCntVal {
+.sapMPlanCal > .sapMList > table > tbody > tr > td > .sapMListTblSubCnt > .sapMListTblSubCntRow > .sapMListTblSubCntVal {
 	margin: 0;
 }
 
@@ -186,13 +186,21 @@
 	display: block;
 }
 
+.sapMPlanCal.sapMPlanCalNoHead .sapUiCalWeeksRow .sapMPlanWeeksLabelRow {
+	display: none;
+}
+
+.sapMPlanCal.sapMPlanCalNoHead .sapUiCalWeeksRow .sapMPlanWeeksDataRow {
+	width: 100%;
+}
+
 .sapMSize0.sapMPlanCal.sapPCRelative > .sapMList .sapMListInfoTBar,
 .sapMSize1.sapMPlanCal.sapPCRelative > .sapMList .sapMListInfoTBar {
 	display: flex;
 }
 
 .sapMSize0.sapMPlanCal > .sapMList .sapMListInfoTBar .sapUiCalWeeksRow.sapMPlanWeeksRowOneMonthView,
-.sapMSize1.sapMPlanCal > .sapMList .sapMListInfoTBar .sapUiCalWeeksRow.sapMPlanWeeksRowOneMonthView{
+.sapMSize1.sapMPlanCal > .sapMList .sapMListInfoTBar .sapUiCalWeeksRow.sapMPlanWeeksRowOneMonthView {
 	display: none;
 }
 
@@ -211,7 +219,8 @@
 	width: 100%;
 }
 
-.sapMSize0.sapMPlanCal > .sapMList .sapMListInfoTBar .sapUiCalWeeksRow .sapMPlanWeeksLabelRow .sapUiCalRowWeekLabel{
+.sapMSize0.sapMPlanCal > .sapMList .sapMListInfoTBar .sapUiCalWeeksRow .sapMPlanWeeksLabelRow .sapUiCalRowWeekLabel,
+.sapMSize1.sapMPlanCal:not(.sapPCRelative) > .sapMList .sapMListInfoTBar .sapUiCalWeeksRow .sapMPlanWeeksLabelRow .sapUiCalRowWeekLabel {
 	text-align: center;
 	padding-left: 0;
 }
@@ -230,6 +239,38 @@
 .sapMSize0.sapMPlanCal > .sapMList .sapMListInfoTBar > .sapMPlanCalHead,
 .sapMSize1.sapMPlanCal > .sapMList .sapMListInfoTBar > .sapMPlanCalHead {
 	height: auto;
+}
+
+.sapMSize1.sapMPlanCal:not(.sapPCRelative) > .sapMList .sapMListInfoTBar {
+
+	> .sapMPlanCalHead {
+		display: none;
+	}
+
+	> .sapUiCalRow {
+		width: 100%;
+	}
+
+	.sapUiCalWeeksRow {
+		flex-wrap: wrap;
+
+		.sapMPlanWeeksLabelRow {
+			width: 100%;
+			justify-content: center;
+		}
+
+		&.sapMPlanWeeksRowDayView,
+		&.sapMPlanWeeksRowWeekView {
+
+			.sapMPlanWeeksLabelRow {
+				display: none;
+			}
+		}
+
+		.sapMPlanWeeksDataRow {
+			width: 100%;
+		}
+	}
 }
 
 .sapMPlanCal.sapMPlanCalNoHead.sapMPlanCalMultiSel > .sapMList .sapMListInfoTBar > .sapUiCalRow {
@@ -267,6 +308,7 @@
 	width: 100%;
 	display: block;
 }
+
 .sapMPlanCal .sapMListBGTransparent .sapMLIB:not(.sapMLIBActive):not(.sapMLIBSelected):not(:hover),
 .sapMPlanCal .sapMListBGTranslucent .sapMLIB:not(.sapMLIBActive):not(.sapMLIBSelected):not(:hover),
 .sapMPlanCal .sapMListBGSolid .sapMLIB:not(.sapMLIBActive):not(.sapMLIBSelected) {
@@ -401,32 +443,35 @@
 	}
 }
 
-.sapMPlanCal .sapMTblCellFocusable.sapMPlanCalAppRow:focus {
+html.sap-desktop .sapMPlanCal .sapMTblCellFocusable.sapMPlanCalAppRow:focus,
+.sapMPlanCal .sapMTblCellFocusable.sapMPlanCalAppRow:focus-visible {
 	position: relative;
+	overflow: visible; /* override overflow:clip from .sapMListTblCell so ::after can extend outside */
 	outline: none;
 
 	&::after {
-		content: "";
+		content: '';
 		position: absolute;
 		top: 0;
-		left: 0.0625rem;
+		left: -0.1875rem;
 		bottom: 0.0625rem;
-		right: 0.0625rem;
+		right: -0.1875rem;
 		border: var(--sapContent_FocusWidth) var(--sapContent_FocusStyle) var(--sapContent_FocusColor);
 	}
 }
 
-.sapMPlanCal .sapMLIBFocusable:focus {
+html.sap-desktop .sapMPlanCal .sapMLIBFocusable:focus,
+.sapMPlanCal .sapMLIBFocusable:focus-visible {
 	position: relative;
 	outline: none;
 
 	&.sapMListTblRow:not(.sapMTableRowCustomFocus)::after {
-		content: "";
+		content: '';
 		position: absolute;
 		top: 0;
-		left: 0.0625rem;
+		left: -0.1875rem;
 		bottom: 0.0625rem;
-		right: 0.0625rem;
+		right: -0.1875rem;
 		border: var(--sapContent_FocusWidth) var(--sapContent_FocusStyle) var(--sapContent_FocusColor);
 		pointer-events: none;
 	}
@@ -438,7 +483,7 @@
 
 }
 
-.sapMPlanCalHead{
+.sapMPlanCalHead {
 	width: 20%;
 	flex: 0 0 20%;
 }
@@ -464,7 +509,7 @@
 
 .sapUiCalWeeksRow {
 	display: flex;
-	flex:  0 0 100%;
+	flex: 0 0 100%;
 	width: 100%;
 }
 
@@ -476,7 +521,7 @@
 	margin-top: 0;
 }
 
-.sapMPlanWeeksLabelRow{
+.sapMPlanWeeksLabelRow {
 	display: flex;
 	align-items: center;
 	width: 20%;

@@ -35,7 +35,7 @@ sap.ui.define([
 	 * @extends sap.ui.integration.cards.BaseContent
 	 *
 	 * @author SAP SE
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @constructor
 	 * @private
@@ -206,7 +206,9 @@ sap.ui.define([
 			vMaxItems = oPaginator.getPageSize();
 		}
 
-		if (vMaxItems) {
+		// Skip growing when running headlessly via SkeletonCard (Mobile SDK), so that all items
+		// are rendered and getStaticConfiguration() can return the full untruncated list.
+		if (vMaxItems && !this.getCardInstance().isSkeleton()) {
 			oList.applySettings({
 				growing: true,
 				growingThreshold: vMaxItems

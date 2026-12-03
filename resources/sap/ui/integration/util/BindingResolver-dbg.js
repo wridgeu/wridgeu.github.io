@@ -34,7 +34,7 @@ sap.ui.define([
 		 * Resolves a binding syntax based on a provided model and path.
 		 *
 		 * @author SAP SE
-		 * @version 1.152.0
+		 * @version 1.154.0
 		 *
 		 * @private
 		 * @ui5-restricted sap.ushell

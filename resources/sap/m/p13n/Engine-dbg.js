@@ -71,7 +71,7 @@ sap.ui.define([
 	 * @alias sap.m.p13n.Engine
 	 * @extends sap.m.p13n.modules.AdaptationProvider
 	 * @author SAP SE
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 * @public
 	 * @since 1.104
 	 */
@@ -427,10 +427,12 @@ sap.ui.define([
 	};
 
 	/**
+	 * A flat map whose keys are the controller keys registered with the <code>Engine</code>
+	 * (see {@link sap.m.p13n.EngineRegistrationConfig}) and whose values are arrays of
+	 * state items understood by the corresponding controller.
 	 *
 	 * @public
-	 * @typedef {object} sap.m.p13n.State
-	 * @property {Object<string,Object[]>} controller A map of arbitrary keys that contain a controller instance as value. The key must be unique and needs to be provided for later access when using <code>Engine</code> functionality specific for one controller type.
+	 * @typedef {Object<string,Object[]>} sap.m.p13n.State
 	 */
 
 	/**
@@ -526,7 +528,11 @@ sap.ui.define([
 					}
 				});
 
-				return this._processChanges(oControl, mChangeMap);
+				// Queue the appliance so that it becomes the control's pendingModification.
+				// Otherwise waitForChanges (e.g. in the flex fConfigModified re-entrancy guard)
+				// would resolve before the appliance and _onModifications would be triggered
+				// once per applied change instead of once for the whole appliance.
+				return this._addToQueue(oControl, () => this._processChanges(oControl, mChangeMap));
 			});
 		});
 	};

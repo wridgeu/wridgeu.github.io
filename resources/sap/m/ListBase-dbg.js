@@ -89,7 +89,7 @@ function(
 	 * @extends sap.ui.core.Control
 	 *
 	 * @author SAP SE
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @constructor
 	 * @public
@@ -2614,43 +2614,50 @@ function(
 		}
 
 		var $Target = jQuery(oEvent.target);
-		var $FocusableItem = $Target.closest(".sapMLIBFocusable").next(".sapMListTblSubRow").addBack();
-		if (!$FocusableItem[0]) {
-			$FocusableItem = $Target.closest(".sapMListTblSubRow").prev(".sapMLIBFocusable").addBack();
-		}
-		if (!$FocusableItem[0]) {
-			return;
-		}
-
-		if (this._bItemNavigationInvalidated) {
-			this._startItemNavigation();
-		}
-
 		var bItemEvent = $Target.hasClass("sapMLIBFocusable");
 		var preventDefault = function() {
 			oEvent.preventDefault();
 			oEvent.setMarked();
 		};
 
+		var $FocusableItem = $Target.closest(".sapMLIBFocusable").next(".sapMListTblSubRow").addBack();
+		if (!$FocusableItem[0]) {
+			$FocusableItem = $Target.closest(".sapMListTblSubRow").prev(".sapMLIBFocusable").addBack();
+		}
+
+		if ($FocusableItem[0] && this._bItemNavigationInvalidated) {
+			this._startItemNavigation();
+		}
+
 		// Ctrl + (Shift) + A: select/deselect all
-		if (oEvent.code == "KeyA" && (oEvent.metaKey || oEvent.ctrlKey) && bItemEvent && this.getMode() == ListMode.MultiSelect) {
-			var bClearAll = (this.getMultiSelectMode() == MultiSelectMode.ClearAll);
+		if (oEvent.code == "KeyA" && (oEvent.metaKey || oEvent.ctrlKey) && !oEvent.altKey) {
+			if (!oEvent.shiftKey && Util.isTextInputElement(oEvent.target)) {
+				return;
+			}
+			preventDefault();
+
+			// Suppress on single/none mode and non-select-all targets, but only after preventDefault above.
+			if (this.getMode() != ListMode.MultiSelect || !this._isSelectAllTarget(oEvent.target, bItemEvent)) {
+				return;
+			}
+
 			if (oEvent.shiftKey) {
-				if (bClearAll) {
-					this.removeSelections(false, true);
-					oEvent.setMarked("sapMTableClearAll");
-					this._fireHeaderSelectorPress();
-				}
-			} else if (!bClearAll) {
+				// Ctrl+Shift+A always clears the selection, regardless of multiSelectMode
+				this.removeSelections(false, true);
+				this._fireHeaderSelectorPress();
+			} else if (this.getMultiSelectMode() != MultiSelectMode.ClearAll) {
 				if (this.isAllSelectableSelected()) {
 					this.removeSelections(false, true);
-					oEvent.setMarked("sapMTableClearAll");
 				} else {
 					this.selectAll(true);
 				}
 				this._fireHeaderSelectorPress();
 			}
-			return preventDefault();
+			return;
+		}
+
+		if (!$FocusableItem[0]) {
+			return;
 		}
 
 		// Enter / F2: focus from container to the content
@@ -2687,6 +2694,22 @@ function(
 			}
 			return preventDefault();
 		}
+	};
+
+	/**
+	 * Determines whether the target of a keydown event may trigger the Ctrl+A / Ctrl+Shift+A
+	 * select all or deselect all shortcut.
+	 *
+	 * The base implementation only accepts a focused list item. Subclasses that provide additional
+	 * focusable areas can override this method to widen the eligible targets.
+	 *
+	 * @param {HTMLElement} oTarget The keydown event target
+	 * @param {boolean} bItemEvent Whether the event target is a focused list item
+	 * @returns {boolean} Whether the shortcut is allowed for the given target
+	 * @private
+	 */
+	ListBase.prototype._isSelectAllTarget = function(oTarget, bItemEvent) {
+		return bItemEvent;
 	};
 
 	ListBase.prototype.onmousedown = function(oEvent) {

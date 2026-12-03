@@ -841,10 +841,13 @@ sap.ui.define([
 	Popup.prototype._getDomRefToFocus = function() {
 		var $Ref = this._$(/* bForceReRender */false, /* bGetOnly */true),
 			oDomRefToFocus,
-			oControl;
+			oControl,
+			oContent = this.getContent();
 
 		if (this._shouldGetFocusAfterOpen()) {
-			if (this._sInitialFocusId) {
+			if (oContent instanceof Control && oContent.isBusy()) {
+				oDomRefToFocus = oContent.getDomRef();
+			} else if (this._sInitialFocusId) {
 				oControl = Element.getElementById(this._sInitialFocusId);
 
 				if (oControl) {
@@ -907,7 +910,9 @@ sap.ui.define([
 	 * @private
 	 */
 	Popup.prototype._duringOpen = function(bOpenAnimated) {
-		Popup._clearSelection();
+		if (this._bModal) {
+			Popup._clearSelection();
+		}
 		this._setupUserSelection();
 
 		if (this._bModal) {
@@ -1274,7 +1279,9 @@ sap.ui.define([
 			this._hideBlockLayer();
 		}
 
-		Popup._clearSelection();
+		if (this._bModal) {
+			Popup._clearSelection();
+		}
 		this._restoreUserSelection();
 
 		if ($Ref.length) {
@@ -2901,7 +2908,9 @@ sap.ui.define([
 
 		// TODO all stuff done in 'open' is destroyed if the content was rerendered
 		$Ref.toggleClass("sapUiShd", this._bShadow);
-		Popup._clearSelection();
+		if (this._bModal) {
+			Popup._clearSelection();
+		}
 		this._setupUserSelection();
 		$Ref.css("position", "absolute");
 

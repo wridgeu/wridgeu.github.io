@@ -59,7 +59,7 @@ sap.ui.define([
 	 * @alias module:sap/ui/integration/designtime/baseEditor/util/unset
 	 * @author SAP SE
 	 * @since 1.76
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @private
 	 * @ui5-restricted

@@ -21,7 +21,8 @@
 
 /* Appointments */
 /* as outlines can't have different offsets on one side (no left border) and don't work in IE just use a inner border */
-html.sap-desktop .sapUiCalendarApp:focus > .sapUiCalendarAppCont::after {
+html.sap-desktop .sapUiCalendarApp:focus > .sapUiCalendarAppCont::after,
+.sapUiCalendarApp:not(.sapUiCalItemFocusFromTouch):focus-visible > .sapUiCalendarAppCont::after {
 	position: absolute;
 	top: 0.0625rem;
 	left: 0.0625rem;
@@ -33,7 +34,8 @@ html.sap-desktop .sapUiCalendarApp:focus > .sapUiCalendarAppCont::after {
 	border-radius: 0.125rem;
 }
 
-html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:focus:hover > .sapUiCalendarAppCont::after {
+html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:focus:hover > .sapUiCalendarAppCont::after,
+.sapUiCalendarApp.sapUiCalendarAppSel:not(.sapUiCalItemFocusFromTouch):focus-visible > .sapUiCalendarAppCont::after {
 	top: 0.125rem;
 	left: 0.125rem;
 	right: 0.125rem;
@@ -51,12 +53,14 @@ html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:focus:hover > .sapUiCalen
 }
 
 html.sap-desktop .sapUiCalendarApp:hover:not(:active),
-html.sap-desktop .sapUiCalendarApp:focus:not(:active) > .sapUiCalendarAppCont {
+html.sap-desktop .sapUiCalendarApp:focus:not(:active) > .sapUiCalendarAppCont,
+.sapUiCalendarApp:not(.sapUiCalItemFocusFromTouch):focus-visible:not(:active) > .sapUiCalendarAppCont {
 	background-color: var(--sapList_Background);
 }
 
 html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:hover:not(:active),
-html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:focus:not(:active) > .sapUiCalendarAppCont {
+html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:focus:not(:active) > .sapUiCalendarAppCont,
+.sapUiCalendarApp.sapUiCalendarAppSel:not(.sapUiCalItemFocusFromTouch):focus-visible:not(:active) > .sapUiCalendarAppCont {
 	background-color: var(--sapContent_Selected_Background);
 }
 
@@ -68,7 +72,8 @@ html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:focus:not(:active) > .sap
 }
 
 html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:hover:not(:active),
-html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:focus:not(:active) {
+html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:focus:not(:active),
+.sapUiCalendarApp.sapUiCalendarAppSel:not(.sapUiCalItemFocusFromTouch):focus-visible:not(:active) {
 	color: var(--sapContent_Selected_TextColor);
 }
 
@@ -81,7 +86,8 @@ html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:focus:not(:active) {
 }
 
 html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:focus:not(:active) > .sapUiCalendarAppCont,
-html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:hover:not(:active) > .sapUiCalendarAppCont {
+html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:hover:not(:active) > .sapUiCalendarAppCont,
+.sapUiCalendarApp.sapUiCalendarAppSel:not(.sapUiCalItemFocusFromTouch):focus-visible:not(:active) > .sapUiCalendarAppCont {
 	border-color: var(--sapList_SelectionBorderColor);
 	border-left-color: var(--sapList_Background);
 }
@@ -96,7 +102,7 @@ html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:hover:not(:active) > .sap
 }
 
 .sapUiCalendarAppTitle {
-	font-size: @sapMFontMediumSize;
+	font-size: var(--sapFontSize);
 	color: var(--sapTextColor);
 }
 
@@ -109,10 +115,10 @@ html.sap-desktop .sapUiCalendarApp.sapUiCalendarAppSel:hover:not(:active) > .sap
 }
 
 .sapUiAppCreate.sapUiCalendarApp.sapUiCalendarAppType01 {
-	border-top-color: darken(@sapUiListBorderColor, 15);
-	border-right-color: darken(@sapUiListBorderColor, 15);
-	border-bottom-color: darken(@sapUiListBorderColor, 15);
-	background-color: lighten(@sapUiAccent1, 50);
+	border-top-color: ~'hsl(from var(--sapList_BorderColor) h s calc(l - 15))';
+	border-right-color: ~'hsl(from var(--sapList_BorderColor) h s calc(l - 15))';
+	border-bottom-color: ~'hsl(from var(--sapList_BorderColor) h s calc(l - 15))';
+	background-color: ~'hsl(from var(--sapAccentColor1) h s calc(l + 50))';
 	color: var(--sapList_TextColor);
 }
 

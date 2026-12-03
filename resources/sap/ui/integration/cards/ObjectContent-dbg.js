@@ -132,7 +132,7 @@ sap.ui.define([
 	 *
 	 * @extends sap.ui.integration.cards.BaseContent
 	 * @author SAP SE
-	 * @version 1.152.0
+	 * @version 1.154.0
 	 *
 	 * @constructor
 	 * @since 1.64
@@ -1060,6 +1060,7 @@ sap.ui.define([
 			oSettings = {
 				visible: BindingHelper.reuse(vVisible),
 				selectedIndex: oItem.selectedIndex ?? -1,
+				required: oForm.getRequiredValidationValue(oItem),
 				columns: 1
 			};
 
@@ -1067,7 +1068,6 @@ sap.ui.define([
 
 		if (oLabel) {
 			oLabel.setLabelFor(oControl);
-			oLabel.setRequired(oForm.getRequiredValidationValue(oItem));
 		}
 
 		if (oItem.item) {
